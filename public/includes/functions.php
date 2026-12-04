@@ -471,6 +471,26 @@ function fetch_chat_detail(int $groupId, int $viewerId): ?array
 
     $chat = format_chat($row, $viewerId);
 
+    // Участники чата: организатор сверху, остальные по алфавиту
+    $stmt = db()->prepare(
+        'SELECT u.id, u.username
+         FROM members m
+         JOIN users u ON u.id = m.user_id
+         WHERE m.group_id = :id
+         ORDER BY (u.id = :creator) DESC, u.username ASC'
+    );
+    $stmt->execute([':id' => $groupId, ':creator' => (int) $row['user_id']]);
+
+    $chat['participants'] = array_map(
+        static fn (array $member): array => [
+            'id' => (int) $member['id'],
+            'name' => (string) $member['username'],
+            'creator' => (int) $member['id'] === (int) $row['user_id'],
+            'me' => (int) $member['id'] === $viewerId,
+        ],
+        $stmt->fetchAll()
+    );
+
     $stmt = db()->prepare(
         'SELECT ms.*, u.username
          FROM messages ms

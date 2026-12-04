@@ -24,6 +24,11 @@
     var inputEl = document.getElementById('convInput');
     var sendBtn = document.getElementById('convSend');
     var backBtn = document.getElementById('convBack');
+    var membersEl = document.getElementById('members');
+    var membersToggle = document.getElementById('membersToggle');
+    var membersPanel = document.getElementById('membersPanel');
+    var membersList = document.getElementById('membersList');
+    var membersCount = document.getElementById('membersCount');
 
     var chats = [];
     var activeId = null;
@@ -215,6 +220,75 @@
         messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
+    /* ===== Участники чата ===== */
+
+    function closeMembers() {
+        membersPanel.hidden = true;
+        membersToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    function renderMembers(chat) {
+        var people = Array.isArray(chat.participants) ? chat.participants : null;
+        membersCount.textContent = people ? people.length : chat.members;
+        membersList.innerHTML = '';
+
+        if (!people) {
+            var loading = document.createElement('li');
+            loading.className = 'members__empty';
+            loading.textContent = 'Загрузка участников…';
+            membersList.appendChild(loading);
+            return;
+        }
+
+        if (!people.length) {
+            var empty = document.createElement('li');
+            empty.className = 'members__empty';
+            empty.textContent = 'В группе пока никого нет';
+            membersList.appendChild(empty);
+            return;
+        }
+
+        people.forEach(function (person) {
+            var li = document.createElement('li');
+            li.className = 'member';
+
+            var avatar = document.createElement('span');
+            avatar.className = 'member__avatar';
+            avatar.textContent = person.name.charAt(0).toUpperCase();
+
+            var name = document.createElement('span');
+            name.className = 'member__name';
+            name.textContent = person.name;
+
+            li.appendChild(avatar);
+            li.appendChild(name);
+
+            if (person.creator || person.me) {
+                var tag = document.createElement('span');
+                tag.className = 'member__tag';
+                tag.textContent = person.creator ? 'организатор' : 'вы';
+                li.appendChild(tag);
+            }
+
+            membersList.appendChild(li);
+        });
+    }
+
+    membersToggle.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var willOpen = membersPanel.hidden;
+        membersPanel.hidden = !willOpen;
+        membersToggle.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!membersEl.contains(event.target)) closeMembers();
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeMembers();
+    });
+
     function renderConv(chat) {
         var state = stateOf(chat);
 
@@ -222,6 +296,7 @@
         metaEl.textContent = 'Встреча ' + (chat.dateLabel ? chat.dateLabel.toLowerCase() + ', ' : '') +
             'в ' + clock(chat.startsAt) + ' · ' + chat.members + ' из ' + chat.total;
 
+        renderMembers(chat);
         messagesEl.innerHTML = '';
 
         if (state === 'upcoming') {
@@ -319,6 +394,7 @@
         }
 
         activeId = chat ? chat.id : null;
+        closeMembers();
         chatsEl.classList.toggle('chats--conv', !!chat);
         convEl.hidden = !chat;
         placeholderEl.hidden = !!chat || !chats.length || !isDesktop();

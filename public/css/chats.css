@@ -268,6 +268,128 @@
     color: #B45309;
 }
 
+/* --- участники чата --- */
+.members {
+    position: relative;
+    flex: none;
+}
+
+.members__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.members__toggle:hover {
+    border-color: var(--primary);
+}
+
+.members__toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.members__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: var(--soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.members__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    width: 240px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+
+.members__panel[hidden] {
+    display: none;
+}
+
+.members__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.member {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 10px;
+}
+
+.member:hover {
+    background: var(--bg);
+}
+
+.member__avatar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.member__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.member__tag {
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.members__empty {
+    padding: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+}
+
 .conv__messages {
     flex: 1;
     min-height: 0;
@@ -279,6 +401,8 @@
 }
 
 .msg {
+    align-self: flex-start;
+    width: fit-content;
     display: flex;
     flex-direction: column;
     gap: 2px;

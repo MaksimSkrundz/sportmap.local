@@ -39,6 +39,15 @@ require __DIR__ . '/includes/header.php';
                 <h2 class="conv__title" id="convTitle"></h2>
                 <p class="conv__meta" id="convMeta"></p>
             </div>
+            <div class="members" id="members">
+                <button class="members__toggle" type="button" id="membersToggle"
+                    aria-expanded="false" aria-controls="membersPanel">
+                    Участники <span class="members__count" id="membersCount">0</span>
+                </button>
+                <div class="members__panel" id="membersPanel" hidden>
+                    <ul class="members__list" id="membersList"></ul>
+                </div>
+            </div>
             <div class="timer" id="convTimer">
                 <span class="timer__label" id="timerLabel"></span>
                 <span class="timer__value" id="timerValue"></span>
