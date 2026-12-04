@@ -12,6 +12,10 @@
     var countEl = document.querySelector('.sidebar__count');
     var emptyEl = document.getElementById('resultsEmpty');
     var searchEl = document.querySelector('input[name="q"]');
+    var sportFilter = document.getElementById('sportFilter');
+    var dateFromEl = document.getElementById('dateFrom');
+    var dateToEl = document.getElementById('dateTo');
+    var dateResetEl = document.getElementById('dateReset');
 
     var GRODNO = [53.6778, 23.8295]; // широта, долгота — так координаты ждёт API 2.1
 
@@ -38,6 +42,11 @@
             if (GROUPS[i].id === id) return GROUPS[i];
         }
         return null;
+    }
+
+    // «Сегодня, 18:00» или «5 декабря, 18:00»
+    function groupWhen(group) {
+        return (group.dateLabel ? group.dateLabel + ', ' : '') + group.time;
     }
 
     // Размер картинки значка. Сам кружок 34 px, остальное — запас под тень:
@@ -75,7 +84,8 @@
 
         return '<div class="gp">' +
             '<span class="chip ' + status.chip + '">' + status.text + '</span>' +
-            '<h3 class="gp__title">' + esc(group.name) + ' · ' + esc(group.time) + '</h3>' +
+            '<h3 class="gp__title">' + esc(group.name) + '</h3>' +
+            '<p class="gp__text gp__when">' + esc(groupWhen(group)) + '</p>' +
             '<p class="gp__text">' + group.have + ' из ' + group.total + ' · чат с ' + esc(group.chat) + '</p>' +
             (group.desc ? '<p class="gp__text gp__desc">' + esc(group.desc) + '</p>' : '') +
             button +
@@ -86,7 +96,7 @@
         var status = STATUS[group.status] || STATUS.open;
         return '<span class="result__row">' +
             '<span class="chip ' + status.chip + '">' + status.text + '</span>' +
-            '<span class="result__time">' + esc(group.time) + '</span>' +
+            '<span class="result__time">' + esc(groupWhen(group)) + '</span>' +
             '</span>' +
             '<span class="result__name">' + esc(group.name) + '</span>' +
             '<span class="result__text">' + group.have + ' из ' + group.total + ' · чат с ' + esc(group.chat) + '</span>';
@@ -120,13 +130,21 @@
     }
 
     function currentSport() {
-        var checked = document.querySelector('input[name="sport"]:checked');
-        return checked ? checked.value : 'all';
+        return sportFilter ? sportFilter.value : 'all';
     }
 
-    function currentPeriod() {
-        var checked = document.querySelector('input[name="time"]:checked');
-        return checked ? checked.value : 'all';
+    function currentDateRange() {
+        return {
+            from: dateFromEl ? dateFromEl.value : '',
+            to: dateToEl ? dateToEl.value : ''
+        };
+    }
+
+    function resetFilters() {
+        if (sportFilter) sportFilter.value = 'all';
+        if (dateFromEl) dateFromEl.value = '';
+        if (dateToEl) dateToEl.value = '';
+        if (searchEl) searchEl.value = '';
     }
 
     // Дата по Минску в виде YYYY-MM-DD: фильтры не зависят от часового пояса браузера
@@ -160,20 +178,11 @@
         var sport = currentSport();
         if (sport !== 'all' && group.sport !== sport) return false;
 
-        var period = currentPeriod();
-        if (period !== 'all') {
-            var startsAt = new Date(group.startsAt);
-            var now = new Date();
-
-            if (period === 'now') {
-                var difference = startsAt.getTime() - now.getTime();
-                if (difference < 0 || difference > 2 * 60 * 60 * 1000) return false;
-            } else if (period === 'today') {
-                if (minskDate(startsAt) !== minskDate(now)) return false;
-            } else if (period === 'tomorrow') {
-                if (minskDate(startsAt) !== minskDate(Date.now() + 24 * 60 * 60 * 1000)) return false;
-            }
-        }
+        // Период по датам: обе границы необязательны и включают выбранный день.
+        // Пустые поля означают «все метки».
+        var range = currentDateRange();
+        if (range.from && group.date < range.from) return false;
+        if (range.to && group.date > range.to) return false;
 
         if (searchEl) {
             var query = searchEl.value.trim().toLowerCase();
@@ -304,6 +313,13 @@
             }
 
             var clickTimer = null;
+            var mapAreaEl = document.querySelector('.map-area');
+
+            // На мобильной вёрстке открытый балун прячет легенду и подсказку,
+            // иначе они накладываются на карточку метки.
+            function setBalloonOpen(open) {
+                if (mapAreaEl) mapAreaEl.classList.toggle('map-area--balloon', open);
+            }
 
             function setActive(id) {
                 resultsEl.querySelectorAll('.result').forEach(function (link) {
@@ -362,7 +378,7 @@
 
                 var placemark = new ymaps.Placemark(coords(group), {
                     balloonContentBody: popupHtml(group),
-                    hintContent: group.name + ', ' + group.time
+                    hintContent: group.name + ', ' + groupWhen(group)
                 }, options);
 
                 placemark.events.add('click', function () {
@@ -376,6 +392,7 @@
                 placemark.events.add('balloonopen', function () {
                     activeId = group.id;
                     setActive(group.id);
+                    setBalloonOpen(true);
                 });
 
                 placemark.events.add('balloonclose', function () {
@@ -383,6 +400,7 @@
                         activeId = null;
                         setActive(null);
                     }
+                    setBalloonOpen(false);
                 });
 
                 map.geoObjects.add(placemark);
@@ -408,7 +426,7 @@
                     item.group = group;
                     item.placemark.properties.set({
                         balloonContentBody: popupHtml(group),
-                        hintContent: group.name + ', ' + group.time
+                        hintContent: group.name + ', ' + groupWhen(group)
                     });
                     item.placemark.options.set('iconImageHref', pinIcon(status.pin));
                 }
@@ -478,10 +496,9 @@
             if (hashMatch) {
                 var hashId = Number(hashMatch[1]);
                 if (items[hashId]) {
-                    if (currentSport() !== 'all' || currentPeriod() !== 'all' || (searchEl && searchEl.value)) {
-                        document.querySelector('input[name="sport"][value="all"]').checked = true;
-                        document.querySelector('input[name="time"][value="all"]').checked = true;
-                        if (searchEl) searchEl.value = '';
+                    var range = currentDateRange();
+                    if (currentSport() !== 'all' || range.from || range.to || (searchEl && searchEl.value)) {
+                        resetFilters();
                         applyFilter();
                     }
                     focusGroup(hashId);
@@ -555,13 +572,18 @@
                 fitVisible(true);
             }
 
-            // Делегирование: работает и для видов спорта, добавленных уже на странице
-            document.addEventListener('change', function (event) {
-                if (event.target.matches('input[name="sport"]')) applyFilterAndFit();
+            if (sportFilter) {
+                sportFilter.addEventListener('change', applyFilterAndFit);
+            }
+            [dateFromEl, dateToEl].forEach(function (input) {
+                if (input) input.addEventListener('change', applyFilterAndFit);
             });
-            document.querySelectorAll('input[name="time"]').forEach(function (input) {
-                input.addEventListener('change', applyFilterAndFit);
-            });
+            if (dateResetEl) {
+                dateResetEl.addEventListener('click', function () {
+                    resetFilters();
+                    applyFilterAndFit();
+                });
+            }
             if (searchEl) {
                 searchEl.addEventListener('input', applyFilter);
             }
@@ -606,11 +628,9 @@
             var markError = document.getElementById('markError');
             var markDesc = document.getElementById('markDesc');
             var markDescCount = document.getElementById('markDescCount');
-            var sportSelect = document.getElementById('markSport');
-            var sportAddBox = document.getElementById('sportAdd');
-            var sportNewInput = document.getElementById('sportNew');
-            var sportAddBtn = document.getElementById('sportAddBtn');
-            var sportFilters = document.getElementById('sportFilters');
+            var markSportSelect = document.getElementById('markSport');
+            var markDate = document.getElementById('markDate');
+            var markTime = document.getElementById('markTime');
 
             var pendingCoords = null;
 
@@ -636,11 +656,29 @@
                 }
             }
 
-            function defaultTime() {
+            // Ближайшее будущее время с шагом 30 минут; если оно попадает
+            // на следующие сутки, дата тоже переносится на завтра.
+            function defaultWhen() {
                 var now = minskNow();
+                var date = minskDate(new Date());
                 var total = now.hours * 60 + now.minutes + 60;
-                total = Math.ceil(total / 30) * 30 % 1440;
-                return D.pad(Math.floor(total / 60)) + ':' + D.pad(total % 60);
+
+                if (total >= 1440) {
+                    total -= 1440;
+                    date = minskDate(Date.now() + 24 * 60 * 60 * 1000);
+                }
+
+                total = Math.ceil(total / 30) * 30;
+
+                if (total >= 1440) {
+                    total = 0;
+                    date = minskDate(Date.now() + 24 * 60 * 60 * 1000);
+                }
+
+                return {
+                    date: date,
+                    time: D.pad(Math.floor(total / 60)) + ':' + D.pad(total % 60)
+                };
             }
 
             function openMarkForm(point) {
@@ -652,13 +690,15 @@
 
                 // В списке выбран тот вид спорта, который включён в фильтре слева
                 var sport = currentSport();
-                if (sport !== 'all' && sportSelect.querySelector('option[value="' + sport + '"]')) {
-                    sportSelect.value = sport;
+                if (sport !== 'all' && markSportSelect.querySelector('option[value="' + sport + '"]')) {
+                    markSportSelect.value = sport;
                 }
-                sportAddBox.hidden = true;
-                sportNewInput.value = '';
 
-                markForm.elements.time.value = defaultTime();
+                var when = defaultWhen();
+                markDate.min = minskDate(new Date());
+                markDate.value = when.date;
+                markTime.value = when.time;
+
                 markCoords.textContent = 'Точка на карте: ' + point[0].toFixed(4) + ', ' + point[1].toFixed(4);
                 markDescCount.textContent = '0 / 200';
                 markDialog.showModal();
@@ -671,73 +711,6 @@
 
             markDesc.addEventListener('input', function () {
                 markDescCount.textContent = markDesc.value.length + ' / 200';
-            });
-
-            /* ===== Новый вид спорта из выпадающего списка ===== */
-
-            // Пункт «+ Добавить вид спорта…» открывает строку для названия
-            sportSelect.addEventListener('change', function () {
-                var isNew = sportSelect.value === '__new';
-                sportAddBox.hidden = !isNew;
-                if (isNew) sportNewInput.focus();
-            });
-
-            // Новый вид спорта появляется в списке формы и среди фильтров слева
-            function registerSport(sport) {
-                if (!SPORTS[sport.code]) {
-                    SPORTS[sport.code] = sport.name;
-
-                    var option = document.createElement('option');
-                    option.value = sport.code;
-                    option.textContent = sport.name;
-                    sportSelect.insertBefore(option, sportSelect.querySelector('option[value="__new"]'));
-
-                    var label = document.createElement('label');
-                    label.className = 'filter';
-                    var input = document.createElement('input');
-                    input.className = 'filter__input';
-                    input.type = 'radio';
-                    input.name = 'sport';
-                    input.value = sport.code;
-                    var text = document.createElement('span');
-                    text.className = 'filter__text';
-                    text.textContent = sport.name;
-                    label.appendChild(input);
-                    label.appendChild(text);
-                    sportFilters.appendChild(label);
-                }
-
-                sportSelect.value = sport.code;
-                sportAddBox.hidden = true;
-                sportNewInput.value = '';
-            }
-
-            async function addSport() {
-                var name = sportNewInput.value.trim();
-                if (name.length < 2) return showMarkError('Название вида спорта: от 2 символов.');
-
-                sportAddBtn.disabled = true;
-                try {
-                    var result = await Store.createSport(name);
-                    markError.hidden = true;
-                    registerSport(result.sport);
-                    if (typeof window.showToast === 'function') {
-                        window.showToast(result.created
-                            ? 'Вид спорта добавлен: ' + result.sport.name
-                            : 'Такой вид спорта уже есть: ' + result.sport.name);
-                    }
-                } catch (error) {
-                    showMarkError(error.message);
-                } finally {
-                    sportAddBtn.disabled = false;
-                }
-            }
-
-            sportAddBtn.addEventListener('click', addSport);
-            sportNewInput.addEventListener('keydown', function (event) {
-                if (event.key !== 'Enter') return;
-                event.preventDefault(); // Enter здесь добавляет вид спорта, а не отправляет форму метки
-                addSport();
             });
 
             markDialog.addEventListener('click', function (event) {
@@ -756,11 +729,13 @@
 
                 var data = new FormData(markForm);
                 var sport = data.get('markSport');
+                var date = String(data.get('date') || '');
                 var time = String(data.get('time') || '');
                 var total = Number(data.get('total'));
                 var description = String(data.get('desc') || '').trim();
 
-                if (!SPORTS[sport]) return showMarkError('Выберите вид спорта из списка или добавьте новый.');
+                if (!SPORTS[sport]) return showMarkError('Выберите вид спорта из списка.');
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return showMarkError('Укажите дату встречи.');
                 if (!/^\d{2}:\d{2}$/.test(time)) return showMarkError('Укажите время встречи.');
                 if (!Number.isInteger(total) || total < 2 || total > 30) {
                     return showMarkError('Количество человек: от 2 до 30.');
@@ -772,6 +747,7 @@
                 try {
                     var result = await Store.createGroup({
                         sport: sport,
+                        date: date,
                         time: time,
                         total: total,
                         desc: description,
@@ -795,11 +771,7 @@
                 resultsEl.insertBefore(createListItem(group), resultsEl.firstChild);
 
                 // Сбрасываем фильтры, чтобы новая метка точно была видна
-                var sportAll = document.querySelector('input[name="sport"][value="all"]');
-                var timeAll = document.querySelector('input[name="time"][value="all"]');
-                if (sportAll) sportAll.checked = true;
-                if (timeAll) timeAll.checked = true;
-                if (searchEl) searchEl.value = '';
+                resetFilters();
 
                 applyFilter();
                 focusGroup(group.id);

@@ -11,7 +11,8 @@
     var STATUS = {
         open: { text: 'Набирается', chip: 'chip--soft', pin: 'sm-pin--primary' },
         soon: { text: 'Нужен 1 игрок', chip: 'chip--amber', pin: 'sm-pin--accent' },
-        full: { text: 'Набрано', chip: 'chip--full', pin: 'sm-pin--full' }
+        full: { text: 'Набрано', chip: 'chip--full', pin: 'sm-pin--full' },
+        past: { text: 'Прошла', chip: 'chip--past', pin: 'sm-pin--full' }
     };
 
     // Всё, что вводит пользователь, перед вставкой в HTML экранируем

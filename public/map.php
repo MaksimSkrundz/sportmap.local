@@ -24,42 +24,31 @@ require __DIR__ . '/includes/header.php';
             placeholder="Поиск по активности" aria-label="Поиск по активности">
 
         <div class="filters">
-            <div class="filters__group" role="radiogroup" aria-labelledby="f-sport">
-                <span class="filters__title" id="f-sport">Активность</span>
-                <div class="filters__row" id="sportFilters">
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="sport" value="all" checked>
-                        <span class="filter__text">Все</span>
-                    </label>
+            <div class="filters__group">
+                <label class="filters__title" for="sportFilter">Активность</label>
+                <select class="field__control sidebar__select" id="sportFilter" name="sport">
+                    <option value="all">Все виды спорта</option>
                     <?php foreach (get_sports() as $sportCode => $sportName): ?>
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="sport" value="<?= e($sportCode) ?>">
-                        <span class="filter__text"><?= e($sportName) ?></span>
-                    </label>
+                        <option value="<?= e($sportCode) ?>"><?= e($sportName) ?></option>
                     <?php endforeach; ?>
-                </div>
+                </select>
             </div>
 
-            <div class="filters__group" role="radiogroup" aria-labelledby="f-time">
-                <span class="filters__title" id="f-time">Время</span>
-                <div class="filters__row">
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="time" value="all" checked>
-                        <span class="filter__text">Все</span>
+            <div class="filters__group">
+                <span class="filters__title" id="f-period">Период</span>
+                <div class="period" role="group" aria-labelledby="f-period">
+                    <label class="period__field">
+                        <span class="period__label">С</span>
+                        <input class="field__control" type="date" name="date_from" id="dateFrom"
+                            aria-label="Показать метки с даты">
                     </label>
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="time" value="now">
-                        <span class="filter__text">Сейчас</span>
-                    </label>
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="time" value="today">
-                        <span class="filter__text">Сегодня</span>
-                    </label>
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="time" value="tomorrow">
-                        <span class="filter__text">Завтра</span>
+                    <label class="period__field">
+                        <span class="period__label">По</span>
+                        <input class="field__control" type="date" name="date_to" id="dateTo"
+                            aria-label="Показать метки по дату">
                     </label>
                 </div>
+                <button class="filters__reset" type="button" id="dateReset">Показать все метки</button>
             </div>
         </div>
 
@@ -69,7 +58,7 @@ require __DIR__ . '/includes/header.php';
 
         <div class="results__empty" id="resultsEmpty" hidden>
             <p class="results__empty-title">Групп не найдено</p>
-            <p class="results__empty-text">Здесь пока никого нет. Кликните на карту и поставьте первую метку.</p>
+            <p class="results__empty-text">На карте показываются только предстоящие встречи. Измените фильтры или поставьте новую метку.</p>
         </div>
     </aside>
 
@@ -100,21 +89,19 @@ require __DIR__ . '/includes/header.php';
                 <?php foreach (get_sports() as $sportCode => $sportName): ?>
                     <option value="<?= e($sportCode) ?>"><?= e($sportName) ?></option>
                 <?php endforeach; ?>
-                <option value="__new">+ Добавить вид спорта…</option>
             </select>
-            <div class="sport-add" id="sportAdd" hidden>
-                <input class="field__control" id="sportNew" type="text" maxlength="30"
-                    placeholder="Название, например, Шахматы" aria-label="Название нового вида спорта">
-                <button class="btn btn--outline" type="button" id="sportAddBtn">Добавить</button>
-            </div>
         </div>
 
         <div class="mark-form__row">
             <div class="field">
+                <label class="field__label" for="markDate">Дата встречи</label>
+                <input class="field__control" id="markDate" name="date" type="date" required>
+            </div>
+            <div class="field">
                 <label class="field__label" for="markTime">Время встречи</label>
                 <input class="field__control" id="markTime" name="time" type="time" required>
             </div>
-            <div class="field">
+            <div class="field field--total">
                 <label class="field__label" for="markTotal">Сколько человек нужно</label>
                 <input class="field__control" id="markTotal" name="total" type="number"
                     min="2" max="30" step="1" value="4" inputmode="numeric" required>

@@ -41,18 +41,21 @@
     function cardHtml(group, actionAttr, actionText) {
         var status = D.STATUS[group.status] || D.STATUS.open;
         // Прошедшие встречи на карте не показываются, поэтому ссылку на карту для них не даём
-        var isPast = new Date(group.startsAt).getTime() <= Date.now();
+        var isPast = group.status === 'past' || new Date(group.startsAt).getTime() <= Date.now();
         var mapLink = isPast
             ? ''
             : '<a class="btn btn--outline" href="' + Store.url('map.php') + '#group-' + group.id + '">На карте</a>';
+        var details = isPast
+            ? 'Встреча прошла · ' + group.have + ' из ' + group.total
+            : group.have + ' из ' + group.total + ' · чат с ' + esc(group.chat);
 
-        return '<li class="pcard">' +
+        return '<li class="pcard' + (isPast ? ' pcard--past' : '') + '">' +
             '<div class="pcard__row">' +
             '<span class="chip ' + status.chip + '">' + status.text + '</span>' +
-            '<span class="pcard__time">' + esc(group.time) + '</span>' +
+            '<span class="pcard__time">' + esc((group.dateLabel ? group.dateLabel + ', ' : '') + group.time) + '</span>' +
             '</div>' +
             '<h3 class="pcard__name">' + esc(group.name) + '</h3>' +
-            '<p class="pcard__text">' + group.have + ' из ' + group.total + ' · чат с ' + esc(group.chat) + '</p>' +
+            '<p class="pcard__text">' + details + '</p>' +
             (group.desc ? '<p class="pcard__text">' + esc(group.desc) + '</p>' : '') +
             '<div class="pcard__actions">' +
             mapLink +

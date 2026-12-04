@@ -111,6 +111,12 @@
     line-height: 1.2;
 }
 
+.plist__hint {
+    margin: -8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
 .plist__items {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -132,6 +138,15 @@
     border: 1px solid var(--border);
     border-radius: 20px;
     background: #fff;
+}
+
+/* Прошедшая встреча: остаётся в профиле как архив */
+.pcard--past {
+    background: #F8FAFC;
+}
+
+.pcard--past .pcard__name {
+    color: var(--muted);
 }
 
 .pcard__row {

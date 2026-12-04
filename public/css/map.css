@@ -48,48 +48,51 @@
     color: var(--muted);
 }
 
-.filters__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.filter {
-    position: relative;
+.sidebar__select {
+    flex: none;
     cursor: pointer;
 }
 
-.filter__input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
+/* Период: две даты, пустые поля означают «без ограничения» */
+.period {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
 }
 
-.filter__text {
-    display: inline-flex;
-    padding: 8px 14px;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    background: #fff;
-    font-size: 14px;
+.period__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.period__label {
+    font-size: 12px;
     font-weight: 600;
     color: var(--muted);
 }
 
-.filter:hover .filter__text {
-    border-color: var(--primary);
+.period .field__control {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
 }
 
-.filter__input:checked + .filter__text {
-    border-color: var(--primary);
-    background: var(--primary);
-    color: #fff;
+.filters__reset {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-.filter__input:focus-visible + .filter__text {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+.filters__reset:hover {
+    text-decoration: underline;
 }
 
 .results {
@@ -403,6 +406,32 @@
         left: 16px;
         padding: 10px 12px;
     }
+
+    /* На телефоне открытый балун занимает почти всю ширину карты.
+       Прячем легенду и подсказку, чтобы они не наезжали на карточку метки. */
+    .map-area--balloon .legend,
+    .map-area--balloon .map-area__hint {
+        visibility: hidden;
+        opacity: 0;
+    }
+
+    .sm-balloon {
+        padding: 12px 14px 14px;
+        border-radius: 16px;
+    }
+
+    .sm-balloon .gp__title {
+        font-size: 18px;
+    }
+
+    .sm-balloon .gp__text {
+        font-size: 13px;
+    }
+
+    .sm-balloon .gp__btn {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
 }
 .gp__desc {
     margin-top: 2px;
@@ -468,15 +497,14 @@ select.field__control {
     cursor: pointer;
 }
 
-.sport-add {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-}
-
 .mark-form__row {
     display: flex;
     gap: 12px;
+}
+
+/* Поле «Сколько человек» компактнее даты и времени */
+.field--total {
+    flex: 0 0 130px;
 }
 
 .mark-form textarea.field__control {
@@ -519,6 +547,18 @@ select.field__control {
 @media (max-width: 480px) {
     .mark-form {
         padding: 24px 18px 18px;
+    }
+
+    .mark-form__row {
+        flex-wrap: wrap;
+    }
+
+    .mark-form__row .field {
+        flex: 1 1 calc(50% - 6px);
+    }
+
+    .mark-form__row .field--total {
+        flex: 1 1 100%;
     }
 
     .mark-form__actions {

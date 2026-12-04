@@ -55,6 +55,7 @@ if ($action !== 'create') {
 }
 
 $sport = (string) ($data['sport'] ?? '');
+$date = (string) ($data['date'] ?? '');
 $time = (string) ($data['time'] ?? '');
 $total = filter_var($data['total'] ?? null, FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 2, 'max_range' => 30],
@@ -65,6 +66,10 @@ $lng = filter_var($data['lng'] ?? null, FILTER_VALIDATE_FLOAT);
 
 if (!isset(get_sports()[$sport])) {
     json_error('Выберите активность.', 422, 'sport');
+}
+if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $dateParts)
+    || !checkdate((int) $dateParts[2], (int) $dateParts[3], (int) $dateParts[1])) {
+    json_error('Укажите дату встречи.', 422, 'date');
 }
 if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
     json_error('Укажите время встречи.', 422, 'time');
@@ -79,15 +84,13 @@ if ($lat === false || $lng === false || $lat < -90 || $lat > 90 || $lng < -180 |
     json_error('Не удалось определить координаты точки.', 422);
 }
 
-[$hours, $minutes] = array_map('intval', explode(':', $time));
-
 $timezone = new DateTimeZone('Europe/Minsk');
 $now = new DateTimeImmutable('now', $timezone);
-$startsAt = $now->setTime($hours, $minutes);
+$startsAt = new DateTimeImmutable($date . ' ' . $time . ':00', $timezone);
 
-// Если время уже прошло, ставим метку на завтра — так группа не создаётся «в прошлом».
+// Дату и время выбирает пользователь, поэтому встречу в прошлом не создаём.
 if ($startsAt <= $now) {
-    $startsAt = $startsAt->modify('+1 day');
+    json_error('Дата и время встречи уже прошли. Выберите будущую дату.', 422, 'date');
 }
 
 $pdo = db();

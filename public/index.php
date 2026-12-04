@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/includes/config.php';
 
 $user = current_user();
+// На главной — максимум три группы, самые ближайшие по времени.
 $groups = fetch_groups($user['id'] ?? null, 'home', 3);
 
 $pageTitle = 'Найди партнёра - Гродно';
@@ -88,7 +89,7 @@ require __DIR__ . '/includes/header.php';
                     <article class="group">
                         <span class="chip <?= e($chip['chip']) ?>"><?= e($chip['text']) ?></span>
                         <h3 class="group__name"><?= e($group['name']) ?></h3>
-                        <p class="group__info"><?= e($group['time']) ?></p>
+                        <p class="group__info"><?= e($group['dateLabel'] . ', ' . $group['time']) ?></p>
                         <div class="progress"><span class="progress__bar" style="width: <?= $percent ?>%"></span></div>
                         <p class="group__meta">
                             <?= $group['have'] ?> из <?= $group['total'] ?> участников · чат с <?= e($group['chat']) ?>

@@ -219,8 +219,8 @@
         var state = stateOf(chat);
 
         titleEl.textContent = chat.name;
-        metaEl.textContent = 'Встреча в ' + clock(chat.startsAt) +
-            ' · ' + chat.members + ' из ' + chat.total;
+        metaEl.textContent = 'Встреча ' + (chat.dateLabel ? chat.dateLabel.toLowerCase() + ', ' : '') +
+            'в ' + clock(chat.startsAt) + ' · ' + chat.members + ' из ' + chat.total;
 
         messagesEl.innerHTML = '';
 

@@ -34,6 +34,7 @@ require __DIR__ . '/includes/header.php';
 
     <section class="plist" aria-labelledby="marksTitle">
         <h2 class="plist__title" id="marksTitle">Мои метки</h2>
+        <p class="plist__hint">На карте показываются только предстоящие встречи. Прошедшие остаются здесь.</p>
         <ul class="plist__items" id="marksList"></ul>
         <div class="pempty" id="marksEmpty" hidden>
             <p class="pempty__title">Вы ещё не ставили меток</p>

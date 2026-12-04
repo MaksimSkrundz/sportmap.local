@@ -336,9 +336,11 @@ html {
     font-size: 32px;
 }
 
+/* Три колонки, как только карточек три: одна или две карточки
+   больше не растягиваются на всю ширину страницы. */
 .groups__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
 }
 
@@ -388,6 +390,11 @@ html {
 .chip--full {
     background: #E2E8F0;
     color: #475569;
+}
+
+.chip--past {
+    background: #F1F5F9;
+    color: #64748B;
 }
 
 .progress {
@@ -516,6 +523,10 @@ html {
     .footer {
         padding-left: 40px;
         padding-right: 40px;
+    }
+
+    .groups__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     /* Одна колонка: карточки из .hero__text раскладываем по именованным областям */
@@ -749,6 +760,10 @@ html {
 
     .groups {
         padding-top: 24px;
+    }
+
+    .groups__list {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .groups__title,

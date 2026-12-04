@@ -5,6 +5,7 @@ const STATUS_CHIPS = [
     'open' => ['text' => 'Набирается', 'chip' => 'chip--soft', 'pin' => 'sm-pin--primary'],
     'soon' => ['text' => 'Нужен 1 игрок', 'chip' => 'chip--amber', 'pin' => 'sm-pin--accent'],
     'full' => ['text' => 'Набрано', 'chip' => 'chip--full', 'pin' => 'sm-pin--full'],
+    'past' => ['text' => 'Прошла', 'chip' => 'chip--past', 'pin' => 'sm-pin--full'],
 ];
 
 function e(mixed $value): string
@@ -238,12 +239,49 @@ function initials(string $name): string
     return mb_strtoupper(mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1));
 }
 
+// Подпись даты для карточек: «Сегодня», «Завтра» или «5 декабря»
+function group_date_label(DateTimeImmutable $startsAt): string
+{
+    $timezone = new DateTimeZone('Europe/Minsk');
+    $today = new DateTimeImmutable('today', $timezone);
+    $day = $startsAt->setTime(0, 0);
+    $difference = (int) $today->diff($day)->format('%r%a');
+
+    if ($difference === 0) {
+        return 'Сегодня';
+    }
+    if ($difference === 1) {
+        return 'Завтра';
+    }
+    if ($difference === -1) {
+        return 'Вчера';
+    }
+
+    $months = [
+        1 => 'января', 2 => 'февраля', 3 => 'марта', 4 => 'апреля',
+        5 => 'мая', 6 => 'июня', 7 => 'июля', 8 => 'августа',
+        9 => 'сентября', 10 => 'октября', 11 => 'ноября', 12 => 'декабря',
+    ];
+
+    $label = (int) $day->format('j') . ' ' . $months[(int) $day->format('n')];
+
+    if ($day->format('Y') !== $today->format('Y')) {
+        $label .= ' ' . $day->format('Y');
+    }
+
+    return $label;
+}
+
 function format_group(array $row, ?int $viewerId): array
 {
     $startsAt = new DateTimeImmutable((string) $row['starts_at']);
     $chatAt = $startsAt->modify('-2 hours');
     $have = (int) ($row['have'] ?? 0);
     $total = (int) $row['total'];
+
+    // Прошедшая встреча не может «набираться»: на карте её уже нет,
+    // а в профиле она остаётся как архив.
+    $isPast = $startsAt <= new DateTimeImmutable('now');
 
     return [
         'id' => (int) $row['id'],
@@ -253,11 +291,12 @@ function format_group(array $row, ?int $viewerId): array
         'desc' => (string) ($row['description'] ?? ''),
         'have' => $have,
         'total' => $total,
-        'status' => status_for($have, $total),
+        'status' => $isPast ? 'past' : status_for($have, $total),
         'chat' => $chatAt->format('H:i'),
         'startsAt' => $startsAt->format('c'),
         'chatAt' => $chatAt->format('c'),
         'date' => $startsAt->format('Y-m-d'),
+        'dateLabel' => group_date_label($startsAt),
         'lat' => (float) $row['lat'],
         'lng' => (float) $row['lng'],
         'mine' => $viewerId !== null && (int) $row['user_id'] === $viewerId,
@@ -284,6 +323,11 @@ function fetch_groups(?int $viewerId, string $scope = 'map', ?int $limit = null)
         $where[] = 'g.user_id <> :join_uid2';
         $params[':join_uid2'] = $viewerId;
         $order = 'g.starts_at DESC';
+    } elseif ($scope === 'home') {
+        // «Группы сегодня»: только будущие и самые ближайшие по времени.
+        // Лимит задаёт index.php (3 карточки), чтобы блок не разрастался.
+        $where[] = 'g.starts_at >= NOW()';
+        $order = 'g.starts_at ASC';
     } else {
         $where[] = 'g.starts_at >= NOW()';
     }
@@ -358,6 +402,7 @@ function format_chat(array $row, int $viewerId): array
         'startsAt' => $startsAt->format('c'),
         'chatAt' => $chatAt->format('c'),
         'date' => $startsAt->format('Y-m-d'),
+        'dateLabel' => group_date_label($startsAt),
         'creator' => (string) ($row['creator'] ?? ''),
     ];
 
