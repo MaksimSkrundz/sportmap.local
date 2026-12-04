@@ -63,7 +63,7 @@ $description = trim((string) ($data['desc'] ?? ''));
 $lat = filter_var($data['lat'] ?? null, FILTER_VALIDATE_FLOAT);
 $lng = filter_var($data['lng'] ?? null, FILTER_VALIDATE_FLOAT);
 
-if (!isset(SPORTS[$sport])) {
+if (!isset(get_sports()[$sport])) {
     json_error('Выберите активность.', 422, 'sport');
 }
 if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {

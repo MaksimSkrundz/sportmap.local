@@ -2,13 +2,11 @@
 (function () {
     'use strict';
 
-    var SPORTS = {
-        volleyball: 'Волейбол',
-        basketball: 'Баскетбол',
-        football: 'Футбол',
-        tennis: 'Теннис',
-        badminton: 'Бадминтон'
-    };
+    // Виды спорта приходят из базы (таблица sports), см. map.php: window.SPORT_LIST
+    var SPORTS = {};
+    (window.SPORT_LIST || []).forEach(function (sport) {
+        SPORTS[sport.code] = sport.name;
+    });
 
     var STATUS = {
         open: { text: 'Набирается', chip: 'chip--soft', pin: 'sm-pin--primary' },

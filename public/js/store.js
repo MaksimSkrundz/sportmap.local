@@ -150,6 +150,13 @@
             });
         },
 
+        createSport: function (name) {
+            return request('sports.php', {
+                method: 'POST',
+                body: { name: name }
+            });
+        },
+
         deleteGroup: function (id) {
             return request('groups.php', {
                 method: 'POST',

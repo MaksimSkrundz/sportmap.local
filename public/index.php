@@ -23,11 +23,9 @@ require __DIR__ . '/includes/header.php';
             </p>
 
             <ul class="sports">
-                <li class="sports__item">Волейбол</li>
-                <li class="sports__item">Баскетбол</li>
-                <li class="sports__item">Футбол</li>
-                <li class="sports__item">Теннис</li>
-                <li class="sports__item">Бадминтон</li>
+                <?php foreach (get_sports() as $sportName): ?>
+                    <li class="sports__item"><?= e($sportName) ?></li>
+                <?php endforeach; ?>
             </ul>
 
             <div class="hero__actions">

@@ -143,22 +143,17 @@ html {
 }
 
 .hero {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
     gap: 64px;
     padding: 72px 120px 32px;
 }
 
 .hero__text {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    justify-items: start;
     gap: 24px;
-}
-
-.hero__map {
-    flex: 1;
 }
 
 .hero__title {
@@ -175,7 +170,9 @@ html {
 }
 
 .hero__actions {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: start;
     gap: 12px;
 }
 
@@ -323,8 +320,7 @@ html {
 }
 
 .groups {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 28px;
     padding: 32px 120px 64px;
 }
@@ -409,8 +405,7 @@ html {
 }
 
 .how {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 32px;
     padding: 64px 120px;
     background: #fff;
@@ -422,8 +417,8 @@ html {
 }
 
 .steps {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 24px;
     margin: 0;
     padding: 0;
@@ -431,10 +426,9 @@ html {
 }
 
 .step {
-    flex: 1 1 240px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    justify-items: start;
+    align-content: start;
     gap: 12px;
 }
 
@@ -524,8 +518,16 @@ html {
         padding-right: 40px;
     }
 
+    /* Одна колонка: карточки из .hero__text раскладываем по именованным областям */
     .hero {
-        flex-direction: column;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "badge"
+            "title"
+            "lead"
+            "map"
+            "sports"
+            "actions";
         align-items: stretch;
         gap: 24px;
     }
@@ -534,37 +536,30 @@ html {
         display: contents;
     }
 
-    .hero__map {
-        flex: none;
-    }
-
     .hero .chip {
-        order: 1;
-        align-self: flex-start;
+        grid-area: badge;
+        justify-self: start;
     }
 
     .hero__title {
-        order: 2;
+        grid-area: title;
+        font-size: 44px;
     }
 
     .hero__lead {
-        order: 3;
+        grid-area: lead;
     }
 
     .hero__map {
-        order: 4;
+        grid-area: map;
     }
 
     .sports {
-        order: 5;
+        grid-area: sports;
     }
 
     .hero__actions {
-        order: 6;
-    }
-
-    .hero__title {
-        font-size: 44px;
+        grid-area: actions;
     }
 
     .field {
@@ -730,8 +725,8 @@ html {
     }
 
     .hero__actions {
-        flex-direction: column;
-        align-self: stretch;
+        grid-auto-flow: row;
+        justify-content: stretch;
     }
 
     .map {

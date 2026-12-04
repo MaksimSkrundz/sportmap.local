@@ -1,14 +1,6 @@
 <?php
 declare(strict_types=1);
 
-const SPORTS = [
-    'volleyball' => 'Волейбол',
-    'basketball' => 'Баскетбол',
-    'football' => 'Футбол',
-    'tennis' => 'Теннис',
-    'badminton' => 'Бадминтон',
-];
-
 const STATUS_CHIPS = [
     'open' => ['text' => 'Набирается', 'chip' => 'chip--soft', 'pin' => 'sm-pin--primary'],
     'soon' => ['text' => 'Нужен 1 игрок', 'chip' => 'chip--amber', 'pin' => 'sm-pin--accent'],
@@ -188,9 +180,36 @@ function require_user_json(): array
     return $user;
 }
 
+// Виды спорта из таблицы sports: код => название (один запрос на страницу)
+function get_sports(): array
+{
+    static $sports = null;
+
+    if ($sports === null) {
+        $sports = [];
+        $rows = db()->query('SELECT code, name FROM sports ORDER BY id')->fetchAll();
+        foreach ($rows as $row) {
+            $sports[(string) $row['code']] = (string) $row['name'];
+        }
+    }
+
+    return $sports;
+}
+
+// Тот же список в виде, удобном для JSON: [{code, name}, ...]
+function sports_list(): array
+{
+    $list = [];
+    foreach (get_sports() as $code => $name) {
+        $list[] = ['code' => (string) $code, 'name' => $name];
+    }
+
+    return $list;
+}
+
 function sport_name(string $sport): string
 {
-    return SPORTS[$sport] ?? $sport;
+    return get_sports()[$sport] ?? $sport;
 }
 
 function status_for(int $have, int $total): string

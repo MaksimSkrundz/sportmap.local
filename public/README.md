@@ -89,6 +89,7 @@ API 2.1 выбран потому, что он работает с текущи�
 ├── api/
 │   ├── auth.php       регистрация, вход, выход
 │   ├── groups.php     список, создание и удаление меток
+│   ├── sports.php     список видов спорта и добавление нового
 │   ├── join.php       вступление и выход из группы
 │   ├── profile.php    данные профиля
 │   └── chats.php      список чатов, переписка, отправка
@@ -102,7 +103,8 @@ API 2.1 выбран потому, что он работает с текущи�
 ├── database/
 │   ├── schema.sql     таблицы
 │   ├── seed.sql       демо-данные для ручного импорта
-│   └── remove_place.sql  миграция для старой базы: удаляет столбец place
+│   ├── remove_place.sql  миграция для старой базы: удаляет столбец place
+│   └── add_sports.sql    миграция для старой базы: таблица видов спорта
 ├── css/
 ├── js/
 ├── img/
@@ -125,6 +127,8 @@ API 2.1 выбран потому, что он работает с текущи�
 | GET | `api/auth.php` | текущий пользователь |
 | GET | `api/groups.php?scope=map` | группы для карты |
 | POST | `api/groups.php` | `action=create` или `action=delete` |
+| GET | `api/sports.php` | список видов спорта |
+| POST | `api/sports.php` | добавить вид спорта (`name`) |
 | POST | `api/join.php` | `action=join` или `action=leave` |
 | GET | `api/profile.php` | мои метки и мои группы |
 | GET | `api/chats.php` | список чатов |

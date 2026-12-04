@@ -11,7 +11,7 @@ $active = 'map';
 $pageClass = 'page--map';
 $styles = ['css/map.css'];
 $headScripts = [yandex_maps_url()];
-$bootstrap = ['SPORT_GROUPS' => $groups];
+$bootstrap = ['SPORT_GROUPS' => $groups, 'SPORT_LIST' => sports_list()];
 
 require __DIR__ . '/includes/head.php';
 require __DIR__ . '/includes/header.php';
@@ -26,31 +26,17 @@ require __DIR__ . '/includes/header.php';
         <div class="filters">
             <div class="filters__group" role="radiogroup" aria-labelledby="f-sport">
                 <span class="filters__title" id="f-sport">Активность</span>
-                <div class="filters__row">
+                <div class="filters__row" id="sportFilters">
                     <label class="filter">
                         <input class="filter__input" type="radio" name="sport" value="all" checked>
                         <span class="filter__text">Все</span>
                     </label>
+                    <?php foreach (get_sports() as $sportCode => $sportName): ?>
                     <label class="filter">
-                        <input class="filter__input" type="radio" name="sport" value="volleyball">
-                        <span class="filter__text">Волейбол</span>
+                        <input class="filter__input" type="radio" name="sport" value="<?= e($sportCode) ?>">
+                        <span class="filter__text"><?= e($sportName) ?></span>
                     </label>
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="sport" value="basketball">
-                        <span class="filter__text">Баскетбол</span>
-                    </label>
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="sport" value="football">
-                        <span class="filter__text">Футбол</span>
-                    </label>
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="sport" value="tennis">
-                        <span class="filter__text">Теннис</span>
-                    </label>
-                    <label class="filter">
-                        <input class="filter__input" type="radio" name="sport" value="badminton">
-                        <span class="filter__text">Бадминтон</span>
-                    </label>
+                    <?php endforeach; ?>
                 </div>
             </div>
 
@@ -108,31 +94,20 @@ require __DIR__ . '/includes/header.php';
         </div>
         <p class="mark-form__coords" id="markCoords"></p>
 
-        <fieldset class="mark-form__group">
-            <legend class="field__label">Активность</legend>
-            <div class="filters__row">
-                <label class="filter">
-                    <input class="filter__input" type="radio" name="markSport" value="volleyball" required>
-                    <span class="filter__text">Волейбол</span>
-                </label>
-                <label class="filter">
-                    <input class="filter__input" type="radio" name="markSport" value="basketball" required>
-                    <span class="filter__text">Баскетбол</span>
-                </label>
-                <label class="filter">
-                    <input class="filter__input" type="radio" name="markSport" value="football" required>
-                    <span class="filter__text">Футбол</span>
-                </label>
-                <label class="filter">
-                    <input class="filter__input" type="radio" name="markSport" value="tennis" required>
-                    <span class="filter__text">Теннис</span>
-                </label>
-                <label class="filter">
-                    <input class="filter__input" type="radio" name="markSport" value="badminton" required>
-                    <span class="filter__text">Бадминтон</span>
-                </label>
+        <div class="field">
+            <label class="field__label" for="markSport">Активность</label>
+            <select class="field__control" id="markSport" name="markSport" required>
+                <?php foreach (get_sports() as $sportCode => $sportName): ?>
+                    <option value="<?= e($sportCode) ?>"><?= e($sportName) ?></option>
+                <?php endforeach; ?>
+                <option value="__new">+ Добавить вид спорта…</option>
+            </select>
+            <div class="sport-add" id="sportAdd" hidden>
+                <input class="field__control" id="sportNew" type="text" maxlength="30"
+                    placeholder="Название, например, Шахматы" aria-label="Название нового вида спорта">
+                <button class="btn btn--outline" type="button" id="sportAddBtn">Добавить</button>
             </div>
-        </fieldset>
+        </div>
 
         <div class="mark-form__row">
             <div class="field">

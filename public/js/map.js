@@ -555,8 +555,9 @@
                 fitVisible(true);
             }
 
-            document.querySelectorAll('input[name="sport"]').forEach(function (input) {
-                input.addEventListener('change', applyFilterAndFit);
+            // Делегирование: работает и для видов спорта, добавленных уже на странице
+            document.addEventListener('change', function (event) {
+                if (event.target.matches('input[name="sport"]')) applyFilterAndFit();
             });
             document.querySelectorAll('input[name="time"]').forEach(function (input) {
                 input.addEventListener('change', applyFilterAndFit);
@@ -605,6 +606,11 @@
             var markError = document.getElementById('markError');
             var markDesc = document.getElementById('markDesc');
             var markDescCount = document.getElementById('markDescCount');
+            var sportSelect = document.getElementById('markSport');
+            var sportAddBox = document.getElementById('sportAdd');
+            var sportNewInput = document.getElementById('sportNew');
+            var sportAddBtn = document.getElementById('sportAddBtn');
+            var sportFilters = document.getElementById('sportFilters');
 
             var pendingCoords = null;
 
@@ -644,11 +650,13 @@
                 markForm.reset();
                 markError.hidden = true;
 
+                // В списке выбран тот вид спорта, который включён в фильтре слева
                 var sport = currentSport();
-                var radio = markForm.querySelector(
-                    'input[name="markSport"][value="' + (sport === 'all' ? 'volleyball' : sport) + '"]'
-                );
-                radio.checked = true;
+                if (sport !== 'all' && sportSelect.querySelector('option[value="' + sport + '"]')) {
+                    sportSelect.value = sport;
+                }
+                sportAddBox.hidden = true;
+                sportNewInput.value = '';
 
                 markForm.elements.time.value = defaultTime();
                 markCoords.textContent = 'Точка на карте: ' + point[0].toFixed(4) + ', ' + point[1].toFixed(4);
@@ -663,6 +671,73 @@
 
             markDesc.addEventListener('input', function () {
                 markDescCount.textContent = markDesc.value.length + ' / 200';
+            });
+
+            /* ===== Новый вид спорта из выпадающего списка ===== */
+
+            // Пункт «+ Добавить вид спорта…» открывает строку для названия
+            sportSelect.addEventListener('change', function () {
+                var isNew = sportSelect.value === '__new';
+                sportAddBox.hidden = !isNew;
+                if (isNew) sportNewInput.focus();
+            });
+
+            // Новый вид спорта появляется в списке формы и среди фильтров слева
+            function registerSport(sport) {
+                if (!SPORTS[sport.code]) {
+                    SPORTS[sport.code] = sport.name;
+
+                    var option = document.createElement('option');
+                    option.value = sport.code;
+                    option.textContent = sport.name;
+                    sportSelect.insertBefore(option, sportSelect.querySelector('option[value="__new"]'));
+
+                    var label = document.createElement('label');
+                    label.className = 'filter';
+                    var input = document.createElement('input');
+                    input.className = 'filter__input';
+                    input.type = 'radio';
+                    input.name = 'sport';
+                    input.value = sport.code;
+                    var text = document.createElement('span');
+                    text.className = 'filter__text';
+                    text.textContent = sport.name;
+                    label.appendChild(input);
+                    label.appendChild(text);
+                    sportFilters.appendChild(label);
+                }
+
+                sportSelect.value = sport.code;
+                sportAddBox.hidden = true;
+                sportNewInput.value = '';
+            }
+
+            async function addSport() {
+                var name = sportNewInput.value.trim();
+                if (name.length < 2) return showMarkError('Название вида спорта: от 2 символов.');
+
+                sportAddBtn.disabled = true;
+                try {
+                    var result = await Store.createSport(name);
+                    markError.hidden = true;
+                    registerSport(result.sport);
+                    if (typeof window.showToast === 'function') {
+                        window.showToast(result.created
+                            ? 'Вид спорта добавлен: ' + result.sport.name
+                            : 'Такой вид спорта уже есть: ' + result.sport.name);
+                    }
+                } catch (error) {
+                    showMarkError(error.message);
+                } finally {
+                    sportAddBtn.disabled = false;
+                }
+            }
+
+            sportAddBtn.addEventListener('click', addSport);
+            sportNewInput.addEventListener('keydown', function (event) {
+                if (event.key !== 'Enter') return;
+                event.preventDefault(); // Enter здесь добавляет вид спорта, а не отправляет форму метки
+                addSport();
             });
 
             markDialog.addEventListener('click', function (event) {
@@ -685,7 +760,7 @@
                 var total = Number(data.get('total'));
                 var description = String(data.get('desc') || '').trim();
 
-                if (!SPORTS[sport]) return showMarkError('Выберите активность.');
+                if (!SPORTS[sport]) return showMarkError('Выберите вид спорта из списка или добавьте новый.');
                 if (!/^\d{2}:\d{2}$/.test(time)) return showMarkError('Укажите время встречи.');
                 if (!Number.isInteger(total) || total < 2 || total > 30) {
                     return showMarkError('Количество человек: от 2 до 30.');

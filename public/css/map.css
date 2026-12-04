@@ -464,17 +464,14 @@
     color: var(--muted);
 }
 
-.mark-form__group {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
+select.field__control {
+    cursor: pointer;
 }
 
-.mark-form__group .field__label {
-    display: block;
-    margin-bottom: 8px;
-    padding: 0;
+.sport-add {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
 }
 
 .mark-form__row {
