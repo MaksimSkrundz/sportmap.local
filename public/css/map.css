@@ -1,0 +1,577 @@
+.map-page {
+    display: flex;
+}
+
+.sidebar {
+    flex: 0 0 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border-right: 1px solid var(--border);
+    background: #fff;
+}
+
+.sidebar__title {
+    text-align: center;
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.sidebar__count {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.sidebar .field__control {
+    flex: none;
+}
+
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.filters__group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filters__title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.filters__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter {
+    position: relative;
+    cursor: pointer;
+}
+
+.filter__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.filter__text {
+    display: inline-flex;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.filter:hover .filter__text {
+    border-color: var(--primary);
+}
+
+.filter__input:checked + .filter__text {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+.filter__input:focus-visible + .filter__text {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.result {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.result:hover {
+    border-color: var(--primary);
+}
+
+.result--active {
+    border-color: var(--primary);
+    background: #F0FDFA;
+    box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.result__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.result__time {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.result__name {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.result__text {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.map-area {
+    position: relative;
+    z-index: 0;
+    flex: 1;
+    min-height: 680px;
+    overflow: hidden;
+    background: #DCFCE7;
+}
+
+.map-area__canvas {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    font: inherit;
+}
+
+.map-area__hint {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 650;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.map-area__hint::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+/* На узком макете карты подсказка залезает под легенду — опускаем её ниже */
+@media (min-width: 768px) and (max-width: 900px) {
+    .map-area__hint {
+        top: 132px;
+    }
+}
+
+.legend {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    z-index: 650;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    list-style: none;
+}
+
+.legend__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.legend__dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.legend__dot--primary { background: var(--primary); }
+.legend__dot--accent { background: var(--accent); }
+.legend__dot--full { background: var(--full); }
+
+/* Собственный балун (js/map.js → createBalloonLayouts).
+   Один слой: белая карточка, хвостик и мягкая тень. Положение (left/top) задаёт скрипт. */
+.sm-balloon {
+    position: absolute;
+    padding: 16px 18px 18px;
+    border-radius: 18px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    filter: drop-shadow(0 6px 18px rgba(15, 23, 42, 0.16));
+    transform-origin: 50% 100%;
+    animation: sm-balloon-in 0.18s ease-out;
+}
+
+.sm-balloon__body {
+    display: block;
+}
+
+.sm-balloon__arrow {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -9px;
+    border: 9px solid transparent;
+    border-top-color: #fff;
+    border-bottom-width: 0;
+}
+
+.sm-balloon__close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.sm-balloon__close:hover {
+    background: #F1F5F9;
+    color: var(--ink);
+}
+
+@keyframes sm-balloon-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sm-balloon {
+        animation: none;
+    }
+}
+
+/* Карточка группы в балуне Яндекс.Карт */
+.gp {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    padding-right: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.gp__title {
+    margin: 4px 0 0;
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.gp__text {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.gp__btn {
+    align-self: stretch;
+    margin-top: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+.gp__btn--full {
+    background: #E2E8F0;
+    border-color: #E2E8F0;
+    color: var(--muted);
+    cursor: default;
+    pointer-events: none;
+}
+
+.map__error {
+    margin: 0;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+}
+
+@media (min-width: 768px) {
+    .sidebar {
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+    }
+
+    .page--map {
+        height: 100vh;
+    }
+
+    .map-page {
+        min-height: 0;
+    }
+
+    .map-area {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 1199px) {
+    .sidebar {
+        flex-basis: 360px;
+    }
+}
+
+@media (max-width: 767px) {
+    .map-page {
+        flex-direction: column;
+    }
+
+    .map-area {
+        order: -1;
+        flex: none;
+        height: 540px;
+        min-height: 0;
+    }
+
+    .sidebar {
+        flex: none;
+        padding: 20px 16px;
+        border-top: 1px solid var(--border);
+        border-right: 0;
+    }
+
+    .map-area__hint {
+        top: 16px;
+        left: 156px;
+        right: 16px;
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .legend {
+        top: 16px;
+        left: 16px;
+        padding: 10px 12px;
+    }
+}
+.gp__desc {
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+}
+
+/* ===== Форма «Поставить метку» ===== */
+.mark-dialog {
+    width: min(94vw, 480px);
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    overflow-y: auto;
+}
+
+.mark-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.mark-dialog[open] {
+    animation: auth-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.mark-form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px 28px 24px;
+}
+
+.mark-form__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    /* крестик из окна входа сам absolute: даём ему место справа */
+    padding-right: 36px;
+}
+
+.mark-form__head .auth-dialog__close {
+    top: 16px;
+    right: 16px;
+}
+
+.mark-form__title {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.2;
+}
+
+.mark-form__coords {
+    margin: -8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.mark-form__group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.mark-form__group .field__label {
+    display: block;
+    margin-bottom: 8px;
+    padding: 0;
+}
+
+.mark-form__row {
+    display: flex;
+    gap: 12px;
+}
+
+.mark-form textarea.field__control {
+    resize: vertical;
+    min-height: 84px;
+    line-height: 1.4;
+}
+
+.field__hint {
+    align-self: flex-end;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.mark-form__error {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #FEF2F2;
+    color: #B91C1C;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mark-form__error[hidden] {
+    display: none;
+}
+
+.mark-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.mark-dialog:focus {
+    outline: none;
+}
+
+@media (max-width: 480px) {
+    .mark-form {
+        padding: 24px 18px 18px;
+    }
+
+    .mark-form__actions {
+        flex-direction: column-reverse;
+    }
+
+    .mark-form__actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 340px) {
+    .mark-form__row {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mark-dialog[open] {
+        animation: none;
+    }
+}
+
+body:has(.mark-dialog[open]) {
+    overflow: hidden;
+}
+
+/* ===== Пустой список групп ===== */
+.results__empty {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px;
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    text-align: center;
+}
+
+.results__empty[hidden] {
+    display: none;
+}
+
+.results__empty-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.results__empty-text {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+}
