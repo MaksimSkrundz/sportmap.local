@@ -26,10 +26,10 @@
 1. Скопируйте папку проекта в `OpenServer/domains/` и назовите её `sportmap`.
    Должно получиться так: `OpenServer/domains/sportmap/index.php`.
 2. Запустите OpenServer.
-3. Откройте в браузере `http://sportmap/install.php`.
-4. Нажмите «Установить базу». Скрипт создаст базу `sportmap`, таблицы и демо-данные.
-5. Откройте `http://sportmap/`.
-6. После установки удалите `install.php` — он больше не нужен.
+3. Создайте базу `sportmap` с кодировкой `utf8mb4_unicode_ci` в phpMyAdmin.
+4. Импортируйте `database/schema.sql` — он создаст таблицы и справочник видов спорта.
+5. При необходимости импортируйте `database/seed.sql` — он добавит демо-данные.
+6. Откройте `http://sportmap/`.
 
 Демо-аккаунты (пароль у всех `password123`):
 
@@ -43,7 +43,7 @@
 Все настройки — в `includes/config.php`:
 
 ```php
-const DB_HOST = '127.0.0.1';
+const DB_HOST = '127.0.1.30';
 const DB_NAME = 'sportmap';
 const DB_USER = 'root';
 const DB_PASS = '';
@@ -66,8 +66,6 @@ API 2.1 выбран потому, что он работает с текущи�
 в [кабинете разработчика](https://developer.tech.yandex.ru/) и подождите
 примерно 15 минут.
 
-Папка `vendor/leaflet/` осталась от предыдущей версии карты и больше не используется.
-
 ## Если сайт лежит в подпапке
 
 Проект сам определяет `BASE_URL` в `includes/config.php`, поэтому ссылки и запросы к API
@@ -85,7 +83,6 @@ API 2.1 выбран потому, что он работает с текущи�
 ├── login.php          вход
 ├── register.php       регистрация
 ├── 404.php            страница «не найдено»
-├── install.php        установка базы (удалить после установки)
 ├── .htaccess
 ├── api/
 │   ├── auth.php       регистрация, вход, выход
@@ -102,15 +99,11 @@ API 2.1 выбран потому, что он работает с текущи�
 │   ├── footer.php     подвал, диалог входа, скрипты
 │   └── auth-dialog.php
 ├── database/
-│   ├── schema.sql     таблицы
-│   ├── seed.sql       демо-данные для ручного импорта
-│   ├── remove_place.sql  миграция для старой базы: удаляет столбец place
-│   └── add_sports.sql    миграция для старой базы: таблица видов спорта
+│   ├── schema.sql     таблицы и справочник видов спорта
+│   └── seed.sql       демо-данные для ручного импорта
 ├── css/
 ├── js/
 ├── img/
-├── vendor/
-│   └── leaflet/       Leaflet 1.9.4 (не используется, остался от старой версии)
 └── favicon.svg
 ```
 
@@ -162,7 +155,7 @@ INSERT INTO sports (code, name) VALUES ('chess', 'Шахматы');
 
 ### Ручная установка через phpMyAdmin
 
-Если не хотите запускать `install.php`:
+Если база ещё не создана:
 
 1. Создайте базу `sportmap` с кодировкой `utf8mb4_unicode_ci`.
 2. Импортируйте `database/schema.sql`.
@@ -171,7 +164,8 @@ INSERT INTO sports (code, name) VALUES ('chess', 'Шахматы');
 ## Сброс базы
 
 1. Удалите базу `sportmap` в phpMyAdmin (или выполните `DROP DATABASE sportmap;`).
-2. Снова откройте `install.php` и нажмите «Установить базу».
+2. Создайте её заново с кодировкой `utf8mb4_unicode_ci`.
+3. Импортируйте `database/schema.sql`, при необходимости — `database/seed.sql`.
 
 ## Безопасность
 

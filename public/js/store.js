@@ -98,8 +98,6 @@
             return user;
         },
 
-        api: request,
-
         url: function (path) {
             path = String(path || '').replace(/^\//, '');
             return BASE + '/' + path;
@@ -130,17 +128,6 @@
                 // всё равно выходим на клиенте
             }
             setUser(null);
-        },
-
-        refreshUser: async function () {
-            var data = await request('auth.php');
-            setUser(data.user);
-            return data.user;
-        },
-
-        groups: function (params) {
-            var query = params ? '?' + new URLSearchParams(params).toString() : '';
-            return request('groups.php' + query);
         },
 
         createGroup: function (payload) {

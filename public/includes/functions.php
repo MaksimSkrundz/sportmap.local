@@ -66,7 +66,7 @@ function db(): PDO
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode([
                 'ok' => false,
-                'error' => 'База данных недоступна. Запустите install.php.',
+                'error' => 'База данных недоступна. Проверьте настройки в includes/config.php.',
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -75,7 +75,7 @@ function db(): PDO
         echo '<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><title>Нет базы данных</title>';
         echo '<body style="max-width:720px;margin:48px auto;padding:0 20px;font-family:Inter,Segoe UI,Arial,sans-serif">';
         echo '<h1>База данных не установлена</h1>';
-        echo '<p>Откройте <a href="' . e(url('install.php')) . '">install.php</a>, чтобы создать таблицы и демо-данные.</p>';
+        echo '<p>Создайте базу <code>sportmap</code> и импортируйте <code>database/schema.sql</code> в phpMyAdmin.</p>';
         echo '<p style="color:#64748B">' . e($exception->getMessage()) . '</p>';
         echo '</body></html>';
         exit;
