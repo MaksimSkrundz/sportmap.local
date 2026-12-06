@@ -28,7 +28,7 @@ $user = current_user();
                href="<?= url('map.php') ?>"<?= $active === 'map' ? ' aria-current="page"' : '' ?>>Карта</a>
             <a class="nav__link <?= $active === 'chats' ? 'nav__link--active' : '' ?>"
                href="<?= url('chats.php') ?>"<?= $active === 'chats' ? ' aria-current="page"' : '' ?>>Чаты</a>
-            <a class="nav__link" href="<?= url('index.php') ?>#groups">Группы сегодня</a>
+            <a class="nav__link" href="<?= url('index.php') ?>#groups">Ближайшие группы</a>
             <a class="nav__link" href="<?= url('index.php') ?>#how">Как это работает</a>
         </nav>
 

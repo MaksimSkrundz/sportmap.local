@@ -16,11 +16,11 @@ require __DIR__ . '/includes/header.php';
 <main class="main">
     <section class="hero">
         <div class="hero__text">
-            <span class="chip chip--soft">Гродно · сегодня</span>
-            <h1 class="hero__title">Найди партнёра для игры уже сегодня</h1>
+            <span class="chip chip--soft">Гродно · спорт</span>
+            <h1 class="hero__title">Найди партнёра для игры в Гродно</h1>
             <p class="hero__lead">
-                Поставь метку на карте: «волейбол в 18:00» или «шахматы в коворкинге».
-                Мы соберём людей рядом в группу и откроем мини-чат за 2 часа до встречи.
+                Поставь метку: вид спорта, дату, время и место на карте Гродно.
+                Другие игроки увидят её и присоединятся к группе, а за 2 часа до встречи откроется общий чат.
             </p>
 
             <ul class="sports">
@@ -65,7 +65,7 @@ require __DIR__ . '/includes/header.php';
 
     <section class="groups" id="groups">
         <div class="groups__head">
-            <h2 class="groups__title">Группы сегодня</h2>
+            <h2 class="groups__title">Ближайшие группы</h2>
         </div>
 
         <div class="groups__list">
@@ -114,17 +114,17 @@ require __DIR__ . '/includes/header.php';
             <li class="step">
                 <span class="step__num">1</span>
                 <h3 class="step__title">Поставь метку</h3>
-                <p class="step__text">Выбери активность, время и место на карте Гродно.</p>
+                <p class="step__text">Выбери вид спорта, дату, время и место на карте Гродно.</p>
             </li>
             <li class="step">
                 <span class="step__num">2</span>
-                <h3 class="step__title">Группа соберётся сама</h3>
-                <p class="step__text">Запросы рядом по времени и месту объединяются в одну группу.</p>
+                <h3 class="step__title">Собери группу</h3>
+                <p class="step__text">Другие игроки видят метку на карте и присоединяются к группе.</p>
             </li>
             <li class="step">
                 <span class="step__num">3</span>
-                <h3 class="step__title">Мини-чат за 2 часа</h3>
-                <p class="step__text">Участники группы договариваются в чате, он закрывается после встречи.</p>
+                <h3 class="step__title">Договорись в чате</h3>
+                <p class="step__text">Чат открывается за 2 часа до встречи и закрывается в момент её начала.</p>
             </li>
         </ol>
     </section>

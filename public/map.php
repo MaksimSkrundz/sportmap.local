@@ -69,7 +69,7 @@ require __DIR__ . '/includes/header.php';
 
         <ul class="legend" aria-label="Обозначения на карте">
             <li class="legend__item"><span class="legend__dot legend__dot--primary"></span>Набирается</li>
-            <li class="legend__item"><span class="legend__dot legend__dot--accent"></span>Скоро</li>
+            <li class="legend__item"><span class="legend__dot legend__dot--accent"></span>Нужен 1 игрок</li>
             <li class="legend__item"><span class="legend__dot legend__dot--full"></span>Набрано</li>
         </ul>
     </section>

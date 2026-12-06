@@ -324,7 +324,7 @@ function fetch_groups(?int $viewerId, string $scope = 'map', ?int $limit = null)
         $params[':join_uid2'] = $viewerId;
         $order = 'g.starts_at DESC';
     } elseif ($scope === 'home') {
-        // «Группы сегодня»: только будущие и самые ближайшие по времени.
+        // «Ближайшие группы»: только будущие и самые близкие по времени.
         // Лимит задаёт index.php (3 карточки), чтобы блок не разрастался.
         $where[] = 'g.starts_at >= NOW()';
         $order = 'g.starts_at ASC';

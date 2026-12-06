@@ -3,6 +3,7 @@
 
     var MIN = 60000;
     var CHAT_WINDOW = 120 * MIN;
+    var DAY = 24 * 60 * MIN;
     var Store = window.SportStore;
 
     var listEl = document.getElementById('chatList');
@@ -46,8 +47,9 @@
         return number < 10 ? '0' + number : String(number);
     }
 
-    // Время показываем по Минску, чтобы оно совпадало с временем метки на карте
+    // Время и дату показываем по Минску, чтобы они совпадали с меткой на карте
     var timeFormat = null;
+    var dateFormat = null;
     try {
         timeFormat = new Intl.DateTimeFormat('ru-RU', {
             timeZone: 'Europe/Minsk',
@@ -55,14 +57,27 @@
             minute: '2-digit',
             hourCycle: 'h23'
         });
+        dateFormat = new Intl.DateTimeFormat('ru-RU', {
+            timeZone: 'Europe/Minsk',
+            day: 'numeric',
+            month: 'long'
+        });
     } catch (error) {
         timeFormat = null;
+        dateFormat = null;
     }
 
     function clock(value) {
         var date = new Date(value);
         if (timeFormat) return timeFormat.format(date);
         return pad(date.getHours()) + ':' + pad(date.getMinutes());
+    }
+
+    // Дата открытия чата: за 2 часа до встречи
+    function openDate(chat) {
+        var date = new Date(startOf(chat) - CHAT_WINDOW);
+        if (dateFormat) return dateFormat.format(date);
+        return pad(date.getDate()) + '.' + pad(date.getMonth() + 1);
     }
 
     function startOf(chat) {
@@ -86,6 +101,15 @@
         return hours > 0
             ? hours + ':' + pad(minutes) + ':' + pad(seconds)
             : pad(minutes) + ':' + pad(seconds);
+    }
+
+    // 1 день, 2 дня, 5 дней
+    function daysLabel(days) {
+        var mod10 = days % 10;
+        var mod100 = days % 100;
+        if (mod10 === 1 && mod100 !== 11) return days + ' день';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return days + ' дня';
+        return days + ' дней';
     }
 
     function currentList() {
@@ -125,7 +149,7 @@
 
     var STATE_CHIP = {
         open: { text: 'Чат открыт', cls: 'chip--soft' },
-        upcoming: { text: 'Скоро откроется', cls: 'chip--amber' },
+        upcoming: { text: 'Откроется', cls: 'chip--amber' },
         closed: { text: 'Закрыт', cls: 'chip--full' }
     };
 
@@ -219,7 +243,9 @@
 
             var badge = document.createElement('span');
             badge.className = 'chip ' + chip.cls;
-            badge.textContent = chip.text;
+            badge.textContent = state === 'upcoming'
+                ? chip.text + ' ' + openDate(chat)
+                : chip.text;
 
             body.appendChild(row);
             body.appendChild(preview);
@@ -407,8 +433,11 @@
             timerValue.textContent = fmtDuration(left);
             timerEl.classList.add(left < 10 * MIN ? 'timer--warn' : 'timer--open');
         } else if (state === 'upcoming') {
+            var untilOpen = startOf(chat) - CHAT_WINDOW - now;
             timerLabel.textContent = 'Чат откроется через';
-            timerValue.textContent = fmtDuration(startOf(chat) - CHAT_WINDOW - now);
+            timerValue.textContent = untilOpen > 2 * DAY
+                ? daysLabel(Math.floor(untilOpen / DAY))
+                : fmtDuration(untilOpen);
         } else {
             timerLabel.textContent = 'Чат закрыт';
             timerValue.textContent = '';
