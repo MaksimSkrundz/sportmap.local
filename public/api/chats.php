@@ -21,9 +21,11 @@ if ($method === 'GET') {
         ]);
     }
 
+    $archive = isset($_GET['archive']) && (int) $_GET['archive'] === 1;
+
     json_out([
         'ok' => true,
-        'chats' => fetch_chats($user['id']),
+        'chats' => fetch_chats($user['id'], $archive),
     ]);
 }
 

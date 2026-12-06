@@ -429,8 +429,15 @@ function format_message(array $row, int $viewerId): array
     ];
 }
 
-function fetch_chats(int $viewerId): array
+function fetch_chats(int $viewerId, bool $archive = false): array
 {
+    // Активные чаты: встреча началась не раньше суток назад.
+    // Архив: всё, что старше, — от новых к старым.
+    $where = $archive
+        ? 'g.starts_at < NOW() - INTERVAL 1 DAY'
+        : 'g.starts_at >= NOW() - INTERVAL 1 DAY';
+    $order = $archive ? 'DESC' : 'ASC';
+
     $sql = 'SELECT g.*, u.username AS creator,
                 (SELECT COUNT(*) FROM members m WHERE m.group_id = g.id) AS members,
                 (SELECT ms.body FROM messages ms WHERE ms.group_id = g.id ORDER BY ms.created_at DESC, ms.id DESC LIMIT 1) AS last_body,
@@ -440,8 +447,8 @@ function fetch_chats(int $viewerId): array
             FROM sport_groups g
             JOIN users u ON u.id = g.user_id
             JOIN members my ON my.group_id = g.id AND my.user_id = :uid
-            WHERE g.starts_at >= NOW() - INTERVAL 1 DAY
-            ORDER BY g.starts_at ASC';
+            WHERE ' . $where . '
+            ORDER BY g.starts_at ' . $order;
 
     $stmt = db()->prepare($sql);
     $stmt->execute([':uid' => $viewerId]);

@@ -18,6 +18,13 @@ require __DIR__ . '/includes/header.php';
         <h1 class="chats__title">Чаты</h1>
         <p class="chats__lead">Чат группы открывается за 2 часа до встречи и закрывается, когда игра начинается.</p>
 
+        <div class="chat-tabs" id="chatTabs" role="tablist" aria-label="Список чатов" hidden>
+            <button class="chat-tab chat-tab--active" id="tabActive" type="button" role="tab"
+                aria-selected="true" aria-controls="chatList">Текущие</button>
+            <button class="chat-tab" id="tabArchive" type="button" role="tab"
+                aria-selected="false" aria-controls="chatList">Прошедшие</button>
+        </div>
+
         <ul class="chat-list" id="chatList"></ul>
 
         <div class="chats__empty" id="chatsEmpty" hidden>

@@ -166,6 +166,10 @@
             return request('chats.php' + (id ? '?id=' + encodeURIComponent(id) : ''));
         },
 
+        archiveChats: function () {
+            return request('chats.php?archive=1');
+        },
+
         sendMessage: function (id, message) {
             return request('chats.php', {
                 method: 'POST',

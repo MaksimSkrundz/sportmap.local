@@ -10,6 +10,9 @@
     var emptyTitle = document.getElementById('chatsEmptyTitle');
     var emptyText = document.getElementById('chatsEmptyText');
     var emptyLink = document.getElementById('chatsEmptyLink');
+    var tabsEl = document.getElementById('chatTabs');
+    var tabActive = document.getElementById('tabActive');
+    var tabArchive = document.getElementById('tabArchive');
     var chatsEl = document.getElementById('chats');
     var convEl = document.getElementById('conv');
     var placeholderEl = document.getElementById('convPlaceholder');
@@ -31,6 +34,10 @@
     var membersCount = document.getElementById('membersCount');
 
     var chats = [];
+    var archive = [];
+    var mode = 'active';
+    var archiveLoaded = false;
+    var archiveLoading = false;
     var activeId = null;
     var lastStates = {};
     var isGuest = false;
@@ -81,11 +88,39 @@
             : pad(minutes) + ':' + pad(seconds);
     }
 
+    function currentList() {
+        return mode === 'archive' ? archive : chats;
+    }
+
+    function everyChat() {
+        return chats.concat(archive);
+    }
+
     function findChat(id) {
-        for (var i = 0; i < chats.length; i++) {
-            if (chats[i].id === id) return chats[i];
+        var lists = [chats, archive];
+        for (var l = 0; l < lists.length; l++) {
+            for (var i = 0; i < lists[l].length; i++) {
+                if (lists[l][i].id === id) return lists[l][i];
+            }
         }
         return null;
+    }
+
+    function inArchive(id) {
+        return archive.some(function (chat) {
+            return chat.id === id;
+        });
+    }
+
+    // Открыли ссылку #chat-1: показываем ту вкладку, где этот чат лежит
+    function syncModeToChat(id) {
+        if (id === null || !findChat(id)) return;
+        var target = inArchive(id) ? 'archive' : 'active';
+        if (mode !== target) {
+            mode = target;
+            updateTabs();
+            renderList();
+        }
     }
 
     var STATE_CHIP = {
@@ -108,13 +143,27 @@
         emptyText.textContent = 'Присоединитесь к группе на карте, и её чат появится здесь.';
         emptyLink.textContent = 'Открыть карту';
         emptyLink.href = Store.url('map.php');
+        emptyLink.hidden = false;
+    }
+
+    function setArchiveEmpty() {
+        emptyTitle.textContent = archiveLoading ? 'Загрузка…' : 'Пока нет прошедших чатов';
+        emptyText.textContent = archiveLoading
+            ? 'Загружаем архив чатов.'
+            : 'Здесь появятся чаты встреч, которые уже прошли.';
+        emptyLink.hidden = true;
     }
 
     function showGuest() {
         isGuest = true;
         chats = [];
+        archive = [];
+        archiveLoaded = false;
+        archiveLoading = false;
+        mode = 'active';
         activeId = null;
         listEl.innerHTML = '';
+        tabsEl.hidden = true;
         chatsEl.classList.remove('chats--conv');
         convEl.hidden = true;
         placeholderEl.hidden = true;
@@ -123,14 +172,16 @@
         emptyText.textContent = 'Чтобы видеть чаты своих групп, войдите или зарегистрируйтесь.';
         emptyLink.textContent = 'Войти';
         emptyLink.href = Store.url('login.php');
+        emptyLink.hidden = false;
     }
 
     /* ===== Список ===== */
 
     function renderList() {
+        var items = currentList();
         listEl.innerHTML = '';
 
-        chats.forEach(function (chat) {
+        items.forEach(function (chat) {
             var state = stateOf(chat);
             var chip = STATE_CHIP[state];
             var last = chat.lastMessage;
@@ -179,8 +230,14 @@
             listEl.appendChild(li);
         });
 
-        emptyEl.hidden = chats.length > 0;
-        if (!isGuest) setDefaultEmpty();
+        emptyEl.hidden = items.length > 0;
+        if (!isGuest) {
+            if (mode === 'archive') {
+                setArchiveEmpty();
+            } else {
+                setDefaultEmpty();
+            }
+        }
     }
 
     /* ===== Переписка ===== */
@@ -310,7 +367,9 @@
                 messagesEl.appendChild(messageEl(message));
             });
             if (state === 'closed') {
-                messagesEl.appendChild(systemEl('Чат закрыт, встреча началась'));
+                messagesEl.appendChild(systemEl(mode === 'archive'
+                    ? 'Встреча прошла, чат закрыт'
+                    : 'Чат закрыт, встреча началась'));
             }
         }
 
@@ -328,7 +387,9 @@
                 clock(startOf(chat) - CHAT_WINDOW) + '.';
         }
         if (state === 'closed') {
-            noticeEl.textContent = 'Чат закрыт. Он работает только до начала встречи.';
+            noticeEl.textContent = mode === 'archive'
+                ? 'Встреча прошла. История сообщений доступна только для чтения.'
+                : 'Чат закрыт. Он работает только до начала встречи.';
         }
 
         updateTimer(chat);
@@ -384,12 +445,77 @@
         }
     }
 
+    function updateTabs() {
+        var archiveMode = mode === 'archive';
+        tabActive.classList.toggle('chat-tab--active', !archiveMode);
+        tabArchive.classList.toggle('chat-tab--active', archiveMode);
+        tabActive.setAttribute('aria-selected', String(!archiveMode));
+        tabArchive.setAttribute('aria-selected', String(archiveMode));
+    }
+
+    async function loadArchive() {
+        if (archiveLoaded || archiveLoading) return;
+
+        archiveLoading = true;
+        renderList();
+
+        try {
+            var data = await Store.archiveChats();
+            archive = data.chats || [];
+            archive.forEach(function (chat) {
+                lastStates[chat.id] = stateOf(chat);
+            });
+            archiveLoaded = true;
+        } catch (error) {
+            if (error.status === 401) {
+                showGuest();
+                return;
+            }
+            window.showToast(error.message);
+        } finally {
+            archiveLoading = false;
+            if (!isGuest) renderList();
+        }
+    }
+
+    async function switchMode(next) {
+        if (mode === next) return;
+
+        mode = next;
+        updateTabs();
+        history.replaceState(null, '', location.pathname + location.search);
+        activeId = null;
+        closeMembers();
+        chatsEl.classList.remove('chats--conv');
+        convEl.hidden = true;
+        placeholderEl.hidden = true;
+        renderList();
+
+        if (mode === 'archive') {
+            await loadArchive();
+        }
+        if (mode !== next) return;
+
+        var items = currentList();
+        if (isDesktop() && items.length) {
+            showChat(items[0].id);
+        }
+    }
+
+    tabActive.addEventListener('click', function () {
+        switchMode('active');
+    });
+
+    tabArchive.addEventListener('click', function () {
+        switchMode('archive');
+    });
+
     async function showChat(id) {
         var chat = id === null ? null : findChat(id);
 
         // На компьютере всегда показываем какой-нибудь чат
-        if (!chat && isDesktop() && chats.length) {
-            chat = chats[0];
+        if (!chat && isDesktop() && currentList().length) {
+            chat = currentList()[0];
             history.replaceState(null, '', '#chat-' + chat.id);
         }
 
@@ -414,8 +540,15 @@
         }
     }
 
-    window.addEventListener('hashchange', function () {
-        showChat(parseHash());
+    window.addEventListener('hashchange', async function () {
+        var id = parseHash();
+
+        if (id !== null && !findChat(id)) {
+            await loadArchive();
+        }
+        syncModeToChat(id);
+
+        showChat(id);
     });
 
     // Переход между телефоном и компьютером (а не любое изменение размера окна)
@@ -468,7 +601,7 @@
     setInterval(function () {
         var changed = false;
 
-        chats.forEach(function (chat) {
+        everyChat().forEach(function (chat) {
             var state = stateOf(chat);
             if (lastStates[chat.id] !== state) {
                 lastStates[chat.id] = state;
@@ -509,8 +642,19 @@
             chats.forEach(function (chat) {
                 lastStates[chat.id] = stateOf(chat);
             });
+
+            tabsEl.hidden = false;
+            updateTabs();
+
+            // Ссылка на старый чат: подгружаем архив, чтобы #chat-1 открывался
+            var hashId = parseHash();
+            if (hashId !== null && !findChat(hashId)) {
+                await loadArchive();
+            }
+            syncModeToChat(hashId);
+
             renderList();
-            await showChat(parseHash());
+            await showChat(hashId);
         } catch (error) {
             if (error.status === 401) {
                 showGuest();
