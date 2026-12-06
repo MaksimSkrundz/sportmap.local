@@ -177,6 +177,11 @@
             });
         },
 
+        newMessages: function (id, after) {
+            return request('chats.php?id=' + encodeURIComponent(id) +
+                '&after=' + encodeURIComponent(after));
+        },
+
         flash: flash,
         takeFlash: takeFlash,
         setReturn: setReturn,

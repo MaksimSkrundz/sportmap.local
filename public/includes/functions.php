@@ -518,3 +518,28 @@ function fetch_chat_detail(int $groupId, int $viewerId): ?array
 
     return $chat;
 }
+
+function fetch_new_messages(int $groupId, int $viewerId, int $afterId): ?array
+{
+    // Читать чат можно только участнику группы
+    $stmt = db()->prepare('SELECT 1 FROM members WHERE group_id = ? AND user_id = ?');
+    $stmt->execute([$groupId, $viewerId]);
+    if (!$stmt->fetchColumn()) {
+        return null;
+    }
+
+    $stmt = db()->prepare(
+        'SELECT ms.*, u.username
+         FROM messages ms
+         JOIN users u ON u.id = ms.user_id
+         WHERE ms.group_id = ? AND ms.id > ?
+         ORDER BY ms.id ASC
+         LIMIT 100'
+    );
+    $stmt->execute([$groupId, $afterId]);
+
+    return array_map(
+        static fn (array $row): array => format_message($row, $viewerId),
+        $stmt->fetchAll()
+    );
+}

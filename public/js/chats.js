@@ -625,6 +625,67 @@
         }
     });
 
+    /* ===== Автообновление сообщений ===== */
+
+    var POLL_MS = 3000;
+    var polling = false;
+
+    function lastIdOf(chat) {
+        var list = chat.messages;
+        return list && list.length ? list[list.length - 1].id : 0;
+    }
+
+    function nearBottom() {
+        return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
+    }
+
+    async function pollMessages() {
+        var chat = findChat(activeId);
+        if (polling || document.hidden || !chat || !Array.isArray(chat.messages)) return;
+
+        var state = stateOf(chat);
+        // Пока чат не открыт, опрашивать нечего; после закрытия делаем один последний опрос
+        if (state === 'upcoming' || (state === 'closed' && chat.finalPoll)) return;
+
+        polling = true;
+        try {
+            var data = await Store.newMessages(chat.id, lastIdOf(chat));
+
+            // Своё сообщение могло уже добавиться после отправки, поэтому отсекаем дубли
+            var known = lastIdOf(chat);
+            var fresh = (data.messages || []).filter(function (m) { return m.id > known; });
+
+            if (fresh.length) {
+                var stick = nearBottom();
+                fresh.forEach(function (m) {
+                chat.messages.push(m);
+                    if (activeId === chat.id && state !== 'closed') {
+                        messagesEl.appendChild(messageEl(m));
+                }
+                });
+                chat.lastMessage = fresh[fresh.length - 1];
+
+                if (activeId === chat.id) {
+                    if (state === 'closed') renderConv(chat);
+                    else if (stick) scrollDown();
+                }
+                renderList();
+            }
+            if (state === 'closed') chat.finalPoll = true;
+        } catch (error) {
+            if (error.status === 401) showGuest();
+            // остальные ошибки (сеть и т. п.) молча игнорируем, попробуем в следующий раз
+        } finally {
+        polling = false;
+        }
+    }
+
+    setInterval(pollMessages, POLL_MS);
+
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) pollMessages();
+    });
+    
     /* ===== Таймер: раз в секунду ===== */
 
     setInterval(function () {

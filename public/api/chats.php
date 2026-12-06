@@ -10,6 +10,15 @@ $user = require_user_json();
 if ($method === 'GET') {
     $chatId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
+    if ($chatId > 0 && isset($_GET['after'])) {
+        session_write_close(); // не держим блокировку файла сессии
+        $messages = fetch_new_messages($chatId, $user['id'], (int) $_GET['after']);
+        if ($messages === null) {
+            json_error('Чат не найден.', 404);
+        }
+        json_out(['ok' => true, 'messages' => $messages]);
+    }
+
     if ($chatId > 0) {
         $chat = fetch_chat_detail($chatId, $user['id']);
         if ($chat === null) {
