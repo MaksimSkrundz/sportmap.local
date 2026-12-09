@@ -1,4 +1,3 @@
-// Проверка и отправка форм входа и регистрации через API.
 (function () {
     'use strict';
 
@@ -6,13 +5,12 @@
     var form = document.querySelector('form[data-form]');
     if (!form) return;
 
-    // Уже вошли: на этих страницах делать нечего
     if (Store.user()) {
         location.replace(Store.url('profile.php'));
         return;
     }
 
-    var kind = form.dataset.form; // 'login' или 'register'
+    var kind = form.dataset.form;
     var formError = document.getElementById('formError');
 
     var rules = {
@@ -48,7 +46,6 @@
         }
     }[kind];
 
-    // Под каждым полем создаём место для текста ошибки
     Object.keys(rules).forEach(function (name) {
         var input = form.elements[name];
         var box = document.createElement('p');
@@ -148,7 +145,6 @@
                 Store.flash('Вы вошли как ' + login);
             }
 
-            // Если человек пришёл из «Присоединиться» на главной, вернём его к этой группе
             var returnTo = Store.takeReturn();
             var safeReturn = returnTo && returnTo.charAt(0) === '/' &&
                 returnTo.charAt(1) !== '/' && returnTo.charAt(1) !== '\\';

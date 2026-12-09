@@ -1,5 +1,3 @@
-/* ===== Страница «Чаты» ===== */
-
 .page--chats {
     height: 100vh;
     height: 100dvh;
@@ -11,7 +9,6 @@
     display: flex;
 }
 
-/* --- список чатов --- */
 .chats__list {
     flex: 0 0 380px;
     display: flex;
@@ -199,7 +196,6 @@
     color: var(--muted);
 }
 
-/* --- переписка --- */
 .conv {
     flex: 1;
     min-width: 0;
@@ -265,7 +261,6 @@
     text-overflow: ellipsis;
 }
 
-/* Таймер «чат закроется через…» */
 .timer {
     flex: none;
     display: flex;
@@ -308,7 +303,6 @@
     color: #B45309;
 }
 
-/* --- участники чата --- */
 .members {
     position: relative;
     flex: none;
@@ -533,7 +527,6 @@
     opacity: 0.55;
 }
 
-/* --- телефон: два экрана (список / переписка) --- */
 @media (max-width: 767px) {
     .chats__list {
         flex: 1;

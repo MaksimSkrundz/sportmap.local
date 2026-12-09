@@ -4,7 +4,6 @@ declare(strict_types=1);
 require __DIR__ . '/includes/config.php';
 
 $user = current_user();
-// На главной — максимум три группы, самые ближайшие по времени.
 $groups = fetch_groups($user['id'] ?? null, 'home', 3);
 
 $pageTitle = 'Найди партнёра - Гродно';

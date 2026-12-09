@@ -24,7 +24,6 @@ function asset(string $path): string
     return url($path);
 }
 
-// Адрес ресурса (скрипта или стиля): свои файлы через asset(), внешние (https://...) — как есть
 function asset_url(string $path): string
 {
     if (preg_match('#^(?:https?:)?//#i', $path) === 1) {
@@ -34,7 +33,6 @@ function asset_url(string $path): string
     return asset($path);
 }
 
-// Адрес загрузчика JavaScript API Яндекс.Карт 2.1 с ключом из config.php
 function yandex_maps_url(): string
 {
     return 'https://api-maps.yandex.ru/2.1/?apikey=' . rawurlencode(YANDEX_MAPS_KEY) . '&lang=ru_RU';
@@ -181,7 +179,6 @@ function require_user_json(): array
     return $user;
 }
 
-// Виды спорта из таблицы sports: код => название (один запрос на страницу)
 function get_sports(): array
 {
     static $sports = null;
@@ -197,7 +194,6 @@ function get_sports(): array
     return $sports;
 }
 
-// Тот же список в виде, удобном для JSON: [{code, name}, ...]
 function sports_list(): array
 {
     $list = [];
@@ -239,7 +235,6 @@ function initials(string $name): string
     return mb_strtoupper(mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1));
 }
 
-// Подпись даты для карточек: «Сегодня», «Завтра» или «5 декабря»
 function group_date_label(DateTimeImmutable $startsAt): string
 {
     $timezone = new DateTimeZone('Europe/Minsk');
@@ -279,8 +274,6 @@ function format_group(array $row, ?int $viewerId): array
     $have = (int) ($row['have'] ?? 0);
     $total = (int) $row['total'];
 
-    // Прошедшая встреча не может «набираться»: на карте её уже нет,
-    // а в профиле она остаётся как архив.
     $isPast = $startsAt <= new DateTimeImmutable('now');
 
     return [
@@ -324,8 +317,6 @@ function fetch_groups(?int $viewerId, string $scope = 'map', ?int $limit = null)
         $params[':join_uid2'] = $viewerId;
         $order = 'g.starts_at DESC';
     } elseif ($scope === 'home') {
-        // «Ближайшие группы»: только будущие и самые близкие по времени.
-        // Лимит задаёт index.php (3 карточки), чтобы блок не разрастался.
         $where[] = 'g.starts_at >= NOW()';
         $order = 'g.starts_at ASC';
     } else {
@@ -431,8 +422,6 @@ function format_message(array $row, int $viewerId): array
 
 function fetch_chats(int $viewerId, bool $archive = false): array
 {
-    // Активные чаты: встреча началась не раньше суток назад.
-    // Архив: всё, что старше, — от новых к старым.
     $where = $archive
         ? 'g.starts_at < NOW() - INTERVAL 1 DAY'
         : 'g.starts_at >= NOW() - INTERVAL 1 DAY';
@@ -478,7 +467,6 @@ function fetch_chat_detail(int $groupId, int $viewerId): ?array
 
     $chat = format_chat($row, $viewerId);
 
-    // Участники чата: организатор сверху, остальные по алфавиту
     $stmt = db()->prepare(
         'SELECT u.id, u.username
          FROM members m
@@ -521,7 +509,6 @@ function fetch_chat_detail(int $groupId, int $viewerId): ?array
 
 function fetch_new_messages(int $groupId, int $viewerId, int $afterId): ?array
 {
-    // Читать чат можно только участнику группы
     $stmt = db()->prepare('SELECT 1 FROM members WHERE group_id = ? AND user_id = ?');
     $stmt->execute([$groupId, $viewerId]);
     if (!$stmt->fetchColumn()) {

@@ -1,8 +1,6 @@
-// Общие данные и мелкие функции для карты и профиля.
 (function () {
     'use strict';
 
-    // Виды спорта приходят из базы (таблица sports), см. map.php: window.SPORT_LIST
     var SPORTS = {};
     (window.SPORT_LIST || []).forEach(function (sport) {
         SPORTS[sport.code] = sport.name;
@@ -15,7 +13,6 @@
         past: { text: 'Прошла', chip: 'chip--past', pin: 'sm-pin--full' }
     };
 
-    // Всё, что вводит пользователь, перед вставкой в HTML экранируем
     function esc(value) {
         return String(value).replace(/[&<>"']/g, function (character) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];

@@ -336,8 +336,6 @@ html {
     font-size: 32px;
 }
 
-/* Три колонки, как только карточек три: одна или две карточки
-   больше не растягиваются на всю ширину страницы. */
 .groups__list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -529,7 +527,6 @@ html {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    /* Одна колонка: карточки из .hero__text раскладываем по именованным областям */
     .hero {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
@@ -899,7 +896,6 @@ body:has(.auth-dialog[open]) {
         animation: none;
     }
 }
-/* ===== Короткое уведомление (js/toast.js) ===== */
 .toast {
     position: fixed;
     left: 50%;
@@ -930,7 +926,6 @@ body:has(.auth-dialog[open]) {
     }
 }
 
-/* ===== Шапка после входа (js/store.js ставит .is-auth на <html>) ===== */
 .is-auth .auth .btn {
     display: none;
 }
@@ -940,7 +935,6 @@ body:has(.auth-dialog[open]) {
     color: var(--primary);
 }
 
-/* ===== Ошибки в формах (js/forms.js) ===== */
 .form__error {
     margin: 0;
     padding: 10px 14px;
@@ -972,7 +966,6 @@ body:has(.auth-dialog[open]) {
     outline-color: #DC2626;
 }
 
-/* ===== Страница 404 ===== */
 .notfound {
     min-height: 100vh;
     display: flex;

@@ -17,7 +17,7 @@
     var dateToEl = document.getElementById('dateTo');
     var dateResetEl = document.getElementById('dateReset');
 
-    var GRODNO = [53.6778, 23.8295]; // широта, долгота — так координаты ждёт API 2.1
+    var GRODNO = [53.6778, 23.8295];
 
     var PIN_COLORS = {
         'sm-pin--primary': '#0F766E',
@@ -44,21 +44,16 @@
         return null;
     }
 
-    // «Сегодня, 18:00» или «5 декабря, 18:00»
     function groupWhen(group) {
         return (group.dateLabel ? group.dateLabel + ', ' : '') + group.time;
     }
 
-    // Размер картинки значка. Сам кружок 34 px, остальное — запас под тень:
-    // если картинка вплотную к кружку, тень обрезается по её границам и получается «квадрат».
     var PIN_BOX = 56;
 
-    // Круглая метка с белой обводкой и тенью — как в дизайне проекта
     function pinIcon(pin) {
         var color = PIN_COLORS[pin] || PIN_COLORS['sm-pin--primary'];
         var c = PIN_BOX / 2;
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PIN_BOX + '" height="' + PIN_BOX + '" viewBox="0 0 ' + PIN_BOX + ' ' + PIN_BOX + '">' +
-            // область фильтра тоже с запасом, иначе тень обрежется ею
             '<defs><filter id="s" x="-80%" y="-80%" width="260%" height="260%">' +
             '<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.3"/>' +
             '</filter></defs>' +
@@ -67,8 +62,6 @@
 
         return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
-
-    /* ===== Разметка карточек ===== */
 
     function popupHtml(group) {
         var status = STATUS[group.status] || STATUS.open;
@@ -110,7 +103,6 @@
         return li;
     }
 
-    // Список слева: сначала мои метки (новые сверху), потом остальные
     function renderResults() {
         var mine = GROUPS.filter(function (group) { return group.mine; }).reverse();
         var others = GROUPS.filter(function (group) { return !group.mine; });
@@ -147,7 +139,6 @@
         if (searchEl) searchEl.value = '';
     }
 
-    // Дата по Минску в виде YYYY-MM-DD: фильтры не зависят от часового пояса браузера
     function minskDate(value) {
         var date = new Date(value);
 
@@ -168,7 +159,6 @@
                 return result.year + '-' + result.month + '-' + result.day;
             }
         } catch (error) {
-            // ниже обычная локальная дата
         }
 
         return date.getFullYear() + '-' + D.pad(date.getMonth() + 1) + '-' + D.pad(date.getDate());
@@ -178,8 +168,6 @@
         var sport = currentSport();
         if (sport !== 'all' && group.sport !== sport) return false;
 
-        // Период по датам: обе границы необязательны и включают выбранный день.
-        // Пустые поля означают «все метки».
         var range = currentDateRange();
         if (range.from && group.date < range.from) return false;
         if (range.to && group.date > range.to) return false;
@@ -194,7 +182,6 @@
         return true;
     }
 
-    // Прячет лишние карточки списка, обновляет счётчик и пустое состояние
     function updateList() {
         var shown = 0;
 
@@ -211,7 +198,6 @@
         emptyEl.hidden = shown > 0;
     }
 
-    // Список и счётчик готовы сразу, не дожидаясь карты
     renderResults();
     updateList();
 
@@ -237,12 +223,8 @@
                 suppressMapOpenBlock: true
             });
 
-            // Кнопки масштаба — справа, как в прежнем оформлении карты
             map.controls.get('zoomControl').options.set('position', { right: 16, top: 120 });
 
-            // Собственный макет балуна. Штатный у Яндекса состоит из нескольких слоёв с разными тенями и размерами,
-            // из-за чего появлялась «вторая карточка» и балун съезжал от метки. Здесь слой один, а положение
-            // считается по реальному размеру карточки (как в официальном примере «собственный макет балуна»).
             function createBalloonLayouts() {
                 var Layout = ymaps.templateLayoutFactory.createClass(
                     '<div class="sm-balloon">' +
@@ -274,7 +256,6 @@
                             this.events.fire('shapechange');
                         },
 
-                        // Хвостик остриём ровно в точке привязки: карточка по центру над ней
                         applyOffset: function () {
                             var arrow = this._el.querySelector('.sm-balloon__arrow');
                             this._el.style.left = -(this._el.offsetWidth / 2) + 'px';
@@ -308,15 +289,12 @@
             try {
                 balloonLayouts = createBalloonLayouts();
             } catch (error) {
-                // Если макет не собрался, остаётся штатный балун: карточка всё равно откроется
                 console.warn('Собственный балун не создан, используется штатный:', error);
             }
 
             var clickTimer = null;
             var mapAreaEl = document.querySelector('.map-area');
 
-            // На мобильной вёрстке открытый балун прячет легенду и подсказку,
-            // иначе они накладываются на карточку метки.
             function setBalloonOpen(open) {
                 if (mapAreaEl) mapAreaEl.classList.toggle('map-area--balloon', open);
             }
@@ -351,7 +329,6 @@
                 setActive(id);
             }
 
-            // Создаёт на карте метку для группы
             function addGroup(group) {
                 var status = STATUS[group.status] || STATUS.open;
 
@@ -368,7 +345,6 @@
                 if (balloonLayouts) {
                     options.balloonLayout = balloonLayouts.balloon;
                     options.balloonContentLayout = balloonLayouts.content;
-                    // Остриё хвостика на 5 px выше края значка (значок 34 px, центр в точке)
                     options.balloonOffset = [0, -22];
                 } else {
                     options.balloonOffset = [0, -30];
@@ -414,7 +390,6 @@
 
             GROUPS.forEach(addGroup);
 
-            // После изменения группы (вступили) обновляем метку, карточку и строку списка
             function applyGroup(group) {
                 var index = GROUPS.findIndex(function (item) { return item.id === group.id; });
                 if (index === -1) GROUPS.push(group);
@@ -472,7 +447,6 @@
                 });
             }
 
-            // Летим к группе и открываем её карточку
             function focusGroup(id) {
                 var item = items[id];
                 if (!item || !item.onMap) return;
@@ -482,7 +456,6 @@
                     timingFunction: 'ease-in-out'
                 });
 
-                // Карточку открываем после перелёта, чтобы балун встал точно над меткой
                 setTimeout(function () {
                     if (items[id] && items[id].onMap) openBalloon(id);
                 }, 650);
@@ -491,7 +464,6 @@
             applyFilter();
             fitVisible(false);
 
-            // Ссылка из профиля: map.php#group-5 сразу показывает группу
             var hashMatch = /^#group-(\d+)$/.exec(location.hash);
             if (hashMatch) {
                 var hashId = Number(hashMatch[1]);
@@ -514,8 +486,6 @@
                 // На телефоне карта над списком: возвращаем её в поле зрения
                 mapBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
-
-            /* ===== Клики по карте ===== */
 
             map.events.add('click', function (event) {
                 closeBalloon();
@@ -542,9 +512,6 @@
                 }
             });
 
-            /* ===== Фильтры ===== */
-
-            // Показывает/прячет метки и карточки списка (карту не двигает)
             function applyFilter() {
                 GROUPS.forEach(function (group) {
                     var item = items[group.id];
@@ -588,9 +555,6 @@
                 searchEl.addEventListener('input', applyFilter);
             }
 
-            /* ===== Вступление в группу ===== */
-
-            // Окно входа лежит в разметке ниже скрипта, поэтому ищем его в момент вызова
             function needLogin() {
                 var dialog = document.getElementById('authDialog');
                 if (dialog && !dialog.open) dialog.showModal();
@@ -620,8 +584,6 @@
                 }
             }, true);
 
-            /* ===== Форма «Поставить метку» ===== */
-
             var markDialog = document.getElementById('markDialog');
             var markForm = document.getElementById('markForm');
             var markCoords = document.getElementById('markCoords');
@@ -634,7 +596,6 @@
 
             var pendingCoords = null;
 
-            // Текущее время по Минску: метка создаётся на сервере в этом часовом поясе
             function minskNow() {
                 try {
                     var parts = new Intl.DateTimeFormat('en-GB', {
@@ -656,8 +617,6 @@
                 }
             }
 
-            // Ближайшее будущее время с шагом 30 минут; если оно попадает
-            // на следующие сутки, дата тоже переносится на завтра.
             function defaultWhen() {
                 var now = minskNow();
                 var date = minskDate(new Date());
@@ -688,7 +647,6 @@
                 markForm.reset();
                 markError.hidden = true;
 
-                // В списке выбран тот вид спорта, который включён в фильтре слева
                 var sport = currentSport();
                 if (sport !== 'all' && markSportSelect.querySelector('option[value="' + sport + '"]')) {
                     markSportSelect.value = sport;
@@ -764,13 +722,11 @@
                 }
             });
 
-            // Новая метка: на карту, в список и сразу показываем её
             function placeGroup(group) {
                 GROUPS.push(group);
                 addGroup(group);
                 resultsEl.insertBefore(createListItem(group), resultsEl.firstChild);
 
-                // Сбрасываем фильтры, чтобы новая метка точно была видна
                 resetFilters();
 
                 applyFilter();

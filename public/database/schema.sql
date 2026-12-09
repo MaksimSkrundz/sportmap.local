@@ -1,5 +1,3 @@
--- Схема базы данных SportMap (MySQL / MariaDB, utf8mb4)
-
 CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     username VARCHAR(30) NOT NULL,

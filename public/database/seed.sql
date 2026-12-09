@@ -1,7 +1,3 @@
--- Демо-данные для пустой базы SportMap.
--- Пароль всех демо-пользователей: password123
-
--- Время в проекте — минское (UTC+3), как и в includes/config.php
 SET time_zone = '+03:00';
 
 INSERT INTO users (id, username, email, password_hash) VALUES

@@ -40,7 +40,6 @@
 
     function cardHtml(group, actionAttr, actionText) {
         var status = D.STATUS[group.status] || D.STATUS.open;
-        // Прошедшие встречи на карте не показываются, поэтому ссылку на карту для них не даём
         var isPast = group.status === 'past' || new Date(group.startsAt).getTime() <= Date.now();
         var mapLink = isPast
             ? ''

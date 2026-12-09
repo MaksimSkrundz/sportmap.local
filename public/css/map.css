@@ -53,7 +53,6 @@
     cursor: pointer;
 }
 
-/* Период: две даты, пустые поля означают «без ограничения» */
 .period {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -193,7 +192,6 @@
     background: var(--primary);
 }
 
-/* На узком макете карты подсказка залезает под легенду — опускаем её ниже */
 @media (min-width: 768px) and (max-width: 900px) {
     .map-area__hint {
         top: 132px;
@@ -236,8 +234,6 @@
 .legend__dot--accent { background: var(--accent); }
 .legend__dot--full { background: var(--full); }
 
-/* Собственный балун (js/map.js → createBalloonLayouts).
-   Один слой: белая карточка, хвостик и мягкая тень. Положение (left/top) задаёт скрипт. */
 .sm-balloon {
     position: absolute;
     padding: 16px 18px 18px;
@@ -302,7 +298,6 @@
     }
 }
 
-/* Карточка группы в балуне Яндекс.Карт */
 .gp {
     display: flex;
     flex-direction: column;
@@ -407,8 +402,6 @@
         padding: 10px 12px;
     }
 
-    /* На телефоне открытый балун занимает почти всю ширину карты.
-       Прячем легенду и подсказку, чтобы они не наезжали на карточку метки. */
     .map-area--balloon .legend,
     .map-area--balloon .map-area__hint {
         visibility: hidden;
@@ -438,7 +431,6 @@
     overflow-wrap: anywhere;
 }
 
-/* ===== Форма «Поставить метку» ===== */
 .mark-dialog {
     width: min(94vw, 480px);
     max-height: 92vh;
@@ -472,7 +464,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    /* крестик из окна входа сам absolute: даём ему место справа */
     padding-right: 36px;
 }
 
@@ -502,7 +493,6 @@ select.field__control {
     gap: 12px;
 }
 
-/* Поле «Сколько человек» компактнее даты и времени */
 .field--total {
     flex: 0 0 130px;
 }
@@ -586,7 +576,6 @@ body:has(.mark-dialog[open]) {
     overflow: hidden;
 }
 
-/* ===== Пустой список групп ===== */
 .results__empty {
     display: flex;
     flex-direction: column;

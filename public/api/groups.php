@@ -88,7 +88,6 @@ $timezone = new DateTimeZone('Europe/Minsk');
 $now = new DateTimeImmutable('now', $timezone);
 $startsAt = new DateTimeImmutable($date . ' ' . $time . ':00', $timezone);
 
-// Дату и время выбирает пользователь, поэтому встречу в прошлом не создаём.
 if ($startsAt <= $now) {
     json_error('Дата и время встречи уже прошли. Выберите будущую дату.', 422, 'date');
 }

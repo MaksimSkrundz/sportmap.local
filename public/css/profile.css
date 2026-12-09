@@ -1,5 +1,3 @@
-/* ===== Профиль ===== */
-
 .profile {
     display: flex;
     flex-direction: column;
@@ -140,7 +138,6 @@
     background: #fff;
 }
 
-/* Прошедшая встреча: остаётся в профиле как архив */
 .pcard--past {
     background: #F8FAFC;
 }

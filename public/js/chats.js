@@ -47,7 +47,6 @@
         return number < 10 ? '0' + number : String(number);
     }
 
-    // Время и дату показываем по Минску, чтобы они совпадали с меткой на карте
     var timeFormat = null;
     var dateFormat = null;
     try {
@@ -73,7 +72,6 @@
         return pad(date.getHours()) + ':' + pad(date.getMinutes());
     }
 
-    // Дата открытия чата: за 2 часа до встречи
     function openDate(chat) {
         var date = new Date(startOf(chat) - CHAT_WINDOW);
         if (dateFormat) return dateFormat.format(date);
@@ -84,7 +82,6 @@
         return new Date(chat.startsAt).getTime();
     }
 
-    // 'upcoming' — ещё не открылся, 'open' — идёт, 'closed' — закрыт
     function stateOf(chat) {
         var now = Date.now();
         var start = startOf(chat);
@@ -103,7 +100,6 @@
             : pad(minutes) + ':' + pad(seconds);
     }
 
-    // 1 день, 2 дня, 5 дней
     function daysLabel(days) {
         var mod10 = days % 10;
         var mod100 = days % 100;
@@ -136,7 +132,6 @@
         });
     }
 
-    // Открыли ссылку #chat-1: показываем ту вкладку, где этот чат лежит
     function syncModeToChat(id) {
         if (id === null || !findChat(id)) return;
         var target = inArchive(id) ? 'archive' : 'active';
@@ -198,8 +193,6 @@
         emptyLink.href = Store.url('login.php');
         emptyLink.hidden = false;
     }
-
-    /* ===== Список ===== */
 
     function renderList() {
         var items = currentList();
@@ -266,8 +259,6 @@
         }
     }
 
-    /* ===== Переписка ===== */
-
     function messageEl(message) {
         var div = document.createElement('div');
         div.className = 'msg' + (message.own ? ' msg--own' : '');
@@ -302,8 +293,6 @@
     function scrollDown() {
         messagesEl.scrollTop = messagesEl.scrollHeight;
     }
-
-    /* ===== Участники чата ===== */
 
     function closeMembers() {
         membersPanel.hidden = true;
@@ -444,8 +433,6 @@
         }
     }
 
-    /* ===== Выбор чата и адрес (#chat-1) ===== */
-
     function isDesktop() {
         return window.matchMedia('(min-width: 768px)').matches;
     }
@@ -542,7 +529,6 @@
     async function showChat(id) {
         var chat = id === null ? null : findChat(id);
 
-        // На компьютере всегда показываем какой-нибудь чат
         if (!chat && isDesktop() && currentList().length) {
             chat = currentList()[0];
             history.replaceState(null, '', '#chat-' + chat.id);
@@ -580,7 +566,6 @@
         showChat(id);
     });
 
-    // Переход между телефоном и компьютером (а не любое изменение размера окна)
     window.matchMedia('(min-width: 768px)').addEventListener('change', function () {
         showChat(activeId === null ? parseHash() : activeId);
     });
@@ -590,8 +575,6 @@
         history.replaceState(null, '', location.pathname + location.search);
         showChat(null);
     });
-
-    /* ===== Отправка сообщения ===== */
 
     formEl.addEventListener('submit', async function (event) {
         event.preventDefault();
@@ -625,8 +608,6 @@
         }
     });
 
-    /* ===== Автообновление сообщений ===== */
-
     var POLL_MS = 3000;
     var polling = false;
 
@@ -644,14 +625,12 @@
         if (polling || document.hidden || !chat || !Array.isArray(chat.messages)) return;
 
         var state = stateOf(chat);
-        // Пока чат не открыт, опрашивать нечего; после закрытия делаем один последний опрос
         if (state === 'upcoming' || (state === 'closed' && chat.finalPoll)) return;
 
         polling = true;
         try {
             var data = await Store.newMessages(chat.id, lastIdOf(chat));
 
-            // Своё сообщение могло уже добавиться после отправки, поэтому отсекаем дубли
             var known = lastIdOf(chat);
             var fresh = (data.messages || []).filter(function (m) { return m.id > known; });
 
@@ -674,7 +653,6 @@
             if (state === 'closed') chat.finalPoll = true;
         } catch (error) {
             if (error.status === 401) showGuest();
-            // остальные ошибки (сеть и т. п.) молча игнорируем, попробуем в следующий раз
         } finally {
         polling = false;
         }
@@ -686,8 +664,6 @@
         if (!document.hidden) pollMessages();
     });
     
-    /* ===== Таймер: раз в секунду ===== */
-
     setInterval(function () {
         var changed = false;
 
@@ -704,7 +680,6 @@
             if (chat) {
                 renderConv(chat);
 
-                // Чат только что открылся, а сообщения ещё не загружены
                 if (stateOf(chat) !== 'upcoming' && !Array.isArray(chat.messages)) {
                     loadMessages(chat).then(function () {
                         if (activeId === chat.id) {
@@ -736,7 +711,6 @@
             tabsEl.hidden = false;
             updateTabs();
 
-            // Ссылка на старый чат: подгружаем архив, чтобы #chat-1 открывался
             var hashId = parseHash();
             if (hashId !== null && !findChat(hashId)) {
                 await loadArchive();

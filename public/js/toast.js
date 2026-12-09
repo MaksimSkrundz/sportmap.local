@@ -1,5 +1,3 @@
-// Короткое уведомление внизу экрана: showToast('Текст')
-// Если перед переходом на страницу вызвали SportStore.flash('Текст'), оно покажется само.
 (function () {
     'use strict';
 
@@ -14,7 +12,6 @@
             document.body.appendChild(el);
         }
         el.textContent = text;
-        // перезапускаем анимацию, если уведомление уже показано
         el.classList.remove('toast--show');
         void el.offsetWidth;
         el.classList.add('toast--show');

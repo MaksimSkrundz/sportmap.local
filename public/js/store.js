@@ -1,5 +1,3 @@
-// Клиент API SportMap. Пользователь приходит с сервера (window.SPORT_USER),
-// поэтому шапка не «мигает» после загрузки страницы.
 (function () {
     'use strict';
 
@@ -38,7 +36,6 @@
         try {
             data = await response.json();
         } catch (error) {
-            // ниже покажем понятную ошибку
         }
 
         if (!response.ok || (data && data.ok === false)) {
@@ -60,7 +57,6 @@
         try {
             sessionStorage.setItem(FLASH_KEY, text);
         } catch (error) {
-            // приватный режим браузера
         }
     }
 
@@ -74,12 +70,10 @@
         }
     }
 
-    // Куда вернуть человека после входа: например, к конкретной метке на карте
     function setReturn(path) {
         try {
             sessionStorage.setItem(RETURN_KEY, path);
         } catch (error) {
-            // приватный режим браузера
         }
     }
 
@@ -125,7 +119,6 @@
             try {
                 await request('auth.php', { method: 'POST', body: { action: 'logout' } });
             } catch (error) {
-                // всё равно выходим на клиенте
             }
             setUser(null);
         },
