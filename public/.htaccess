@@ -4,7 +4,7 @@ DirectoryIndex index.php index.html
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteRule ^(includes|database|\.git)(/|$) - [F,L]
+    RewriteRule ^(backend|database|\.git)(/|$) - [F,L]
 
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d

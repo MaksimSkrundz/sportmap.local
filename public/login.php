@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/includes/config.php';
+require __DIR__ . '/backend/bootstrap.php';
 
 if (current_user() !== null) {
     header('Location: ' . url('profile.php'));
@@ -9,9 +9,9 @@ if (current_user() !== null) {
 }
 
 $pageTitle = 'Вход - Найди партнёра';
-$styles = ['css/auth.css'];
+$styles = ['front/css/auth.css'];
 
-require __DIR__ . '/includes/head.php';
+require __DIR__ . '/backend/views/head.php';
 ?>
 <div class="login">
     <aside class="promo">
@@ -63,6 +63,6 @@ require __DIR__ . '/includes/head.php';
     </main>
 </div>
 
-<script src="<?= asset('js/forms.js') ?>"></script>
+<script src="<?= asset('front/js/forms.js') ?>"></script>
 </body>
 </html>

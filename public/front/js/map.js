@@ -206,7 +206,7 @@
     }
 
     if (typeof ymaps === 'undefined') {
-        showError('Не удалось загрузить Яндекс Карты. Проверьте ключ YANDEX_MAPS_KEY в includes/config.php ' +
+        showError('Не удалось загрузить Яндекс Карты. Проверьте ключ YANDEX_MAPS_KEY в backend/bootstrap.php ' +
             'и ограничение по домену в кабинете разработчика Яндекса.');
         return;
     }
@@ -738,7 +738,7 @@
             }
         } catch (error) {
             console.error(error);
-            showError('Карта не запустилась. Проверьте ключ Яндекс.Карт в includes/config.php ' +
+            showError('Карта не запустилась. Проверьте ключ Яндекс.Карт в backend/bootstrap.php ' +
                 'и ограничение по домену в кабинете разработчика.');
         }
     }

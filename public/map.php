@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/includes/config.php';
+require __DIR__ . '/backend/bootstrap.php';
 
 $user = current_user();
 $groups = fetch_groups($user['id'] ?? null, 'map');
@@ -9,12 +9,12 @@ $groups = fetch_groups($user['id'] ?? null, 'map');
 $pageTitle = 'Карта - Найди партнёра';
 $active = 'map';
 $pageClass = 'page--map';
-$styles = ['css/map.css'];
+$styles = ['front/css/map.css'];
 $headScripts = [yandex_maps_url()];
 $bootstrap = ['SPORT_GROUPS' => $groups, 'SPORT_LIST' => sports_list()];
 
-require __DIR__ . '/includes/head.php';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/backend/views/head.php';
+require __DIR__ . '/backend/views/header.php';
 ?>
 <main class="main map-page">
     <aside class="sidebar">
@@ -125,6 +125,6 @@ require __DIR__ . '/includes/header.php';
 </dialog>
 
 <?php
-$scripts = ['js/data.js', 'js/map.js'];
+$scripts = ['front/js/data.js', 'front/js/map.js'];
 $showFooter = false;
-require __DIR__ . '/includes/footer.php';
+require __DIR__ . '/backend/views/footer.php';

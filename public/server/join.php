@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('SPORTMAP_API', true);
-require __DIR__ . '/../includes/config.php';
+require __DIR__ . '/../backend/bootstrap.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     json_error('Метод не поддерживается.', 405);

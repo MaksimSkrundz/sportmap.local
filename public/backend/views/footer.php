@@ -14,11 +14,11 @@ $scripts = $scripts ?? [];
 
 <?php require __DIR__ . '/auth-dialog.php'; ?>
 
-<script src="<?= asset('js/toast.js') ?>"></script>
-<script src="<?= asset('js/nav.js') ?>"></script>
+<script src="<?= asset('front/js/toast.js') ?>"></script>
+<script src="<?= asset('front/js/nav.js') ?>"></script>
 <?php foreach ($scripts as $script): ?>
     <script src="<?= e(asset_url($script)) ?>"></script>
 <?php endforeach; ?>
-<script src="<?= asset('js/auth-dialog.js') ?>"></script>
+<script src="<?= asset('front/js/auth-dialog.js') ?>"></script>
 </body>
 </html>

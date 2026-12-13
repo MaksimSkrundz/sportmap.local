@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/includes/config.php';
+require __DIR__ . '/backend/bootstrap.php';
 
 $user = current_user();
 if ($user === null) {
@@ -11,10 +11,10 @@ if ($user === null) {
 
 $pageTitle = 'Профиль - Найди партнёра';
 $active = 'profile';
-$styles = ['css/profile.css'];
+$styles = ['front/css/profile.css'];
 
-require __DIR__ . '/includes/head.php';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/backend/views/head.php';
+require __DIR__ . '/backend/views/header.php';
 ?>
 <main class="main profile" id="profile" hidden>
     <section class="profile__top" aria-label="Профиль">
@@ -55,6 +55,6 @@ require __DIR__ . '/includes/header.php';
 </main>
 
 <?php
-$scripts = ['js/data.js', 'js/profile.js'];
+$scripts = ['front/js/data.js', 'front/js/profile.js'];
 $showFooter = true;
-require __DIR__ . '/includes/footer.php';
+require __DIR__ . '/backend/views/footer.php';

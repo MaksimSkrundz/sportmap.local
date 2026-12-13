@@ -30,7 +30,11 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/groups.php';
+require_once __DIR__ . '/chats.php';
 
 if (defined('SPORTMAP_API') && SPORTMAP_API) {
     ini_set('display_errors', '0');

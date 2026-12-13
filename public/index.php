@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/includes/config.php';
+require __DIR__ . '/backend/bootstrap.php';
 
 $user = current_user();
 $groups = fetch_groups($user['id'] ?? null, 'home', 3);
@@ -9,8 +9,8 @@ $groups = fetch_groups($user['id'] ?? null, 'home', 3);
 $pageTitle = 'Найди партнёра - Гродно';
 $active = '';
 
-require __DIR__ . '/includes/head.php';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/backend/views/head.php';
+require __DIR__ . '/backend/views/header.php';
 ?>
 <main class="main">
     <section class="hero">
@@ -35,7 +35,7 @@ require __DIR__ . '/includes/header.php';
 
         <div class="hero__map">
             <div class="map">
-                <img class="map__img" src="<?= asset('img/map.jpg') ?>" alt="" width="1296" height="672">
+                <img class="map__img" src="<?= asset('front/img/map.jpg') ?>" alt="" width="1296" height="672">
 
                 <div class="pin pin--1" aria-hidden="true">
                     <span class="pin__label">Волейбол · 18:00<br><small>3 из 6 · Арка желаний</small></span>
@@ -132,4 +132,4 @@ require __DIR__ . '/includes/header.php';
 <?php
 $scripts = [];
 $showFooter = true;
-require __DIR__ . '/includes/footer.php';
+require __DIR__ . '/backend/views/footer.php';

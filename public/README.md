@@ -40,7 +40,7 @@
 
 ## Настройки
 
-Все настройки — в `includes/config.php`:
+Все настройки — в `backend/bootstrap.php`:
 
 ```php
 const DB_HOST = '127.0.1.30';
@@ -55,7 +55,7 @@ const YANDEX_MAPS_KEY = 'ваш-ключ-яндекс-карт';
 Если вы меняли пароль MySQL, укажите его в `DB_PASS`.
 
 Карта работает на JavaScript API Яндекс.Карт 2.1. Ключ задаётся константой
-`YANDEX_MAPS_KEY` в `includes/config.php`, а адрес загрузчика собирает функция
+`YANDEX_MAPS_KEY` в `backend/bootstrap.php`, а адрес загрузчика собирает функция
 `yandex_maps_url()`. Ключ виден в исходном коде страницы — это нормально для
 клиентского API, поэтому его защищают ограничением по домену.
 
@@ -68,7 +68,7 @@ API 2.1 выбран потому, что он работает с текущи�
 
 ## Если сайт лежит в подпапке
 
-Проект сам определяет `BASE_URL` в `includes/config.php`, поэтому ссылки и запросы к API
+Проект сам определяет `BASE_URL` в `backend/bootstrap.php`, поэтому ссылки и запросы к API
 работают и в корне домена (`http://sportmap/`), и в подпапке (`http://localhost/SportMap/`).
 Отдельно ничего прописывать не нужно.
 
@@ -84,27 +84,33 @@ API 2.1 выбран потому, что он работает с текущи�
 ├── register.php       регистрация
 ├── 404.php            страница «не найдено»
 ├── .htaccess
-├── api/
+├── front/             клиентская часть
+│   ├── css/
+│   ├── js/
+│   ├── img/
+│   └── favicon.svg
+├── server/            HTTP-точки входа API
 │   ├── auth.php       регистрация, вход, выход
 │   ├── groups.php     список, создание и удаление меток
 │   ├── sports.php     список видов спорта (только чтение)
 │   ├── join.php       вступление и выход из группы
 │   ├── profile.php    данные профиля
 │   └── chats.php      список чатов, переписка, отправка
-├── includes/
-│   ├── config.php     настройки, ключ Яндекс.Карт, сессия, BASE_URL
-│   ├── functions.php  PDO, пользователи, группы, чаты
-│   ├── head.php       <head> и начальные данные для JS
-│   ├── header.php     общая шапка
-│   ├── footer.php     подвал, диалог входа, скрипты
-│   └── auth-dialog.php
-├── database/
-│   ├── schema.sql     таблицы и справочник видов спорта
-│   └── seed.sql       демо-данные для ручного импорта
-├── css/
-├── js/
-├── img/
-└── favicon.svg
+├── backend/           серверная логика
+│   ├── bootstrap.php  настройки, ключ Яндекс.Карт, сессия, BASE_URL
+│   ├── helpers.php    ссылки, экранирование, JSON, форматирование
+│   ├── db.php         подключение PDO
+│   ├── auth.php       текущий пользователь, вход и выход
+│   ├── groups.php     виды спорта, статусы и метки
+│   ├── chats.php      чаты и сообщения
+│   └── views/
+│       ├── head.php   <head> и начальные данные для JS
+│       ├── header.php общая шапка
+│       ├── footer.php подвал, диалог входа, скрипты
+│       └── auth-dialog.php
+└── database/
+    ├── schema.sql     таблицы и справочник видов спорта
+    └── seed.sql       демо-данные для ручного импорта
 ```
 
 ## API
@@ -117,18 +123,18 @@ API 2.1 выбран потому, что он работает с текущи�
 
 | Метод | Адрес | Назначение |
 |---|---|---|
-| POST | `api/auth.php` | `action=register`, `action=login`, `action=logout` |
-| GET | `api/auth.php` | текущий пользователь |
-| GET | `api/groups.php?scope=map` | группы для карты |
-| POST | `api/groups.php` | `action=create` или `action=delete` |
-| GET | `api/sports.php` | список видов спорта |
-| POST | `api/sports.php` | отключено (405): виды спорта добавляются только в базе |
-| POST | `api/join.php` | `action=join` или `action=leave` |
-| GET | `api/profile.php` | мои метки и мои группы |
-| GET | `api/chats.php` | список активных чатов |
-| GET | `api/chats.php?archive=1` | архив прошедших чатов |
-| GET | `api/chats.php?id=1` | чат с сообщениями |
-| POST | `api/chats.php` | отправить сообщение |
+| POST | `server/auth.php` | `action=register`, `action=login`, `action=logout` |
+| GET | `server/auth.php` | текущий пользователь |
+| GET | `server/groups.php?scope=map` | группы для карты |
+| POST | `server/groups.php` | `action=create` или `action=delete` |
+| GET | `server/sports.php` | список видов спорта |
+| POST | `server/sports.php` | отключено (405): виды спорта добавляются только в базе |
+| POST | `server/join.php` | `action=join` или `action=leave` |
+| GET | `server/profile.php` | мои метки и мои группы |
+| GET | `server/chats.php` | список активных чатов |
+| GET | `server/chats.php?archive=1` | архив прошедших чатов |
+| GET | `server/chats.php?id=1` | чат с сообщениями |
+| POST | `server/chats.php` | отправить сообщение |
 
 ## База данных
 

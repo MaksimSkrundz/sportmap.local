@@ -7,7 +7,7 @@
     var user = window.SPORT_USER || null;
 
     function apiUrl(path) {
-        return BASE + '/api/' + String(path).replace(/^\//, '');
+        return BASE + '/server/' + String(path).replace(/^\//, '');
     }
 
     async function request(path, options) {

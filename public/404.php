@@ -1,16 +1,16 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/includes/config.php';
+require __DIR__ . '/backend/bootstrap.php';
 
 http_response_code(404);
 
 $pageTitle = 'Страница не найдена - Найди партнёра';
 
-require __DIR__ . '/includes/head.php';
+require __DIR__ . '/backend/views/head.php';
 ?>
 <main class="notfound">
-    <img class="notfound__logo" src="<?= asset('img/logo.svg') ?>" alt="" width="72" height="72">
+    <img class="notfound__logo" src="<?= asset('front/img/logo.svg') ?>" alt="" width="72" height="72">
     <p class="notfound__code">404</p>
     <h1 class="notfound__title">Такой страницы нет</h1>
     <p class="notfound__text">

@@ -4,7 +4,7 @@ declare(strict_types=1);
 <dialog class="auth-dialog" id="authDialog" aria-labelledby="authDialogTitle">
     <div class="auth-dialog__card">
         <button class="auth-dialog__close" type="button" aria-label="Закрыть" data-close>&times;</button>
-        <img class="auth-dialog__logo" src="<?= asset('img/logo.svg') ?>" alt="" width="72" height="72">
+        <img class="auth-dialog__logo" src="<?= asset('front/img/logo.svg') ?>" alt="" width="72" height="72">
         <h2 class="auth-dialog__title" id="authDialogTitle">Найди партнёра</h2>
         <p class="auth-dialog__text">
             Войдите или зарегистрируйтесь, чтобы ставить метки на карте Гродно,

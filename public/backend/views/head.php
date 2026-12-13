@@ -21,8 +21,8 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APO
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?></title>
-    <link rel="icon" type="image/svg+xml" href="<?= asset('favicon.svg') ?>">
-    <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
+    <link rel="icon" type="image/svg+xml" href="<?= asset('front/favicon.svg') ?>">
+    <link rel="stylesheet" href="<?= asset('front/css/style.css') ?>">
     <?php foreach ($styles as $style): ?>
         <link rel="stylesheet" href="<?= e(asset_url($style)) ?>">
     <?php endforeach; ?>
@@ -35,6 +35,6 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APO
     <?php foreach ($headScripts as $script): ?>
         <script src="<?= e(asset_url($script)) ?>"></script>
     <?php endforeach; ?>
-    <script src="<?= asset('js/store.js') ?>"></script>
+    <script src="<?= asset('front/js/store.js') ?>"></script>
 </head>
 <body>

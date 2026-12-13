@@ -1,17 +1,17 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/includes/config.php';
+require __DIR__ . '/backend/bootstrap.php';
 
 $user = current_user();
 
 $pageTitle = 'Чаты - Найди партнёра';
 $active = 'chats';
 $pageClass = 'page--chats';
-$styles = ['css/chats.css'];
+$styles = ['front/css/chats.css'];
 
-require __DIR__ . '/includes/head.php';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/backend/views/head.php';
+require __DIR__ . '/backend/views/header.php';
 ?>
 <main class="main chats" id="chats">
     <aside class="chats__list" aria-label="Список чатов">
@@ -78,6 +78,6 @@ require __DIR__ . '/includes/header.php';
 </main>
 
 <?php
-$scripts = ['js/chats.js'];
+$scripts = ['front/js/chats.js'];
 $showFooter = false;
-require __DIR__ . '/includes/footer.php';
+require __DIR__ . '/backend/views/footer.php';

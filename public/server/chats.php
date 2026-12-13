@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('SPORTMAP_API', true);
-require __DIR__ . '/../includes/config.php';
+require __DIR__ . '/../backend/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $user = require_user_json();
